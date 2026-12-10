@@ -61,6 +61,10 @@ svg text{font:13px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke
 .ctl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .ctl input{grid-column:1/-1}
 input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.panel.demo{background:transparent;border:1.5px dashed var(--quiet)}
+.panel.demo input[type=range]{accent-color:var(--quiet)}
+.panel.demo .hot b,.panel.demo .hot{color:var(--ink)}
+.demotag{align-self:flex-start;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--quiet);border-radius:99px;padding:2px 10px}
 input[type=range]:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);cursor:pointer}
@@ -203,7 +207,8 @@ details.more>summary:focus-visible{outline:2px solid var(--acc2);outline-offset:
     <div>
       <p>An effective altruist funder asks of every option: how much good does a dollar do here, compared with its best other use? That best other use sets a <b>bar</b>, like a hurdle rate. Options well below it are usually not funded, even if they sound worthwhile. Funders treat their estimates as rough, so close to the bar a strong qualitative case, or the value of what a grant would teach them, can tip the decision.</p>
       <p>The "good" is usually health or income. Coefficient Giving (formerly Open Philanthropy) measures both in one unit, <b>$CG</b>: the benefit of giving $1 to someone earning $50,000 a year. Income is valued on a log scale, so $1 to someone living on $500 a year is worth about 100 $CG; a year of healthy life is about 100,000 $CG. Cases 1 and 2 cover only income; Case 3 adds health.</p>
-      <div class="panel">
+      <div class="panel demo">
+        <span class="demotag">Example only: doesn't change Case 1</span>
         <div class="ctl"><label for="inc">Annual income per person of whoever gains $1</label><output id="incO">$500</output><input type="range" autocomplete="off" id="inc" min="0" max="100" value="17"></div>
         <div class="read"><div class="hot"><span>Value of that $1</span><b id="incV">100 $CG</b></div><div><span>Dollars to them needed to match the bar</span><b id="incN">$10</b></div></div>
         <p class="note">$CG per dollar ≈ 50,000 ÷ income, for small gains. For a household, Coefficient Giving applies the household's percentage gain to every member.</p>
@@ -226,10 +231,9 @@ details.more>summary:focus-visible{outline:2px solid var(--acc2);outline-offset:
     </div>
   </div>
   <div class="panel" style="margin-top:22px">
-    <h3>How the $CG figures work in Case 1</h3>
-    <p style="margin-top:0">From Principle 2 to Fix 5, every slider feeds one model of Case 1. No slider has a $CG value of its own. Each step shows the case's value at that stage of the calculation, using the current setting of every slider that affects it, including sliders in later sections. Move a slider and every figure that depends on it updates, both in its own section and further down.</p>
-    <p>The stages build up in order: Principles 2–4 give the value to borrowers, Fix 1 sets the funder's cost, Fix 2 adds later lending cycles, Fix 4 adds market effects and Fix 5 applies the credit step. The full answer, with every input together, is in the <a href="#result">Case 1 result</a>.</p>
-    <p class="note" style="margin-bottom:0">Two widgets are illustrations only and don't change the case: the income slider just above and the reported-gain example in Principle 3.</p>
+    <h3>Reading the $CG figures in Case 1</h3>
+    <p style="margin-top:0">The orange sliders from here to Fix 5 all feed one calculation. Each section shows the result so far, and moving any slider updates every figure that depends on it. The full answer is in the <a href="#result">Case 1 result</a>.</p>
+    <p class="note" style="margin-bottom:0">Grey sliders in dashed boxes, like the one above, are examples only.</p>
   </div>
 </div></section>
 
@@ -302,7 +306,8 @@ details.more>summary:focus-visible{outline:2px solid var(--acc2);outline-offset:
       <p><b>5. Report what the number would need to be to clear the bar.</b> State the gain needed to clear the bar. If no plausible evidence could support it, stop; if it could, the case rests on collecting that evidence.</p>
       <p><b>6. Pay for the evidence.</b> Build an evaluation into the deal, such as opening branches in random order or tracking borrowers through a credit bureau. For a funder making similar deals, the information can be worth more than the deal. Highly evidence-oriented funders may be willing to pay for rigorous evidence generation on important questions as part of their grants.</p>
     </div>
-    <div class="panel">
+    <div class="panel demo">
+      <span class="demotag">Example only: changes Case 1 only if you click "Use this gain in the model"</span>
       <h3>Adjusting a reported gain for the strength of its evidence</h3>
       <p style="font-size:15px">Suppose the MFI reports a bigger gain for its own borrowers. Start from what the trials support, $400 a year, and move toward the claim in proportion to the strength of its evidence.</p>
       <div class="ctl"><label for="claim">Reported gain per household a year</label><output id="claimO">$1,000</output><input type="range" autocomplete="off" id="claim" min="0" max="2000" step="10" value="1000"></div>
