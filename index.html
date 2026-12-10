@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applying EA Cost Effectiveness Principles to Impact Investments</title>
+<meta name="claude:search" content="An interactive explainer on how effective altruist cost-effectiveness frameworks value impact investments and development finance, worked through a stylized concessional loan to a microfinance institution lending to small-business owners with no credit history. Readers move sliders to see how grant-equivalent cost, recycling, counterfactuals, probability and market effects change impact per dollar against a funder's bar. Clean instrument-style design with a log-scale gauge, waterfalls and bar charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an analyst's explainer for investment people new to EA cost-effectiveness
+   IDEA a precision gauge: every idea moves one pointer along a scale toward the funder's bar
+   PICTURE log-scale gauge of $CG per dollar for a stylized MFI loan, against the 1,000 bar
+   COLOUR aluminium ground, black ink, white panels, orange pointer, graphite for quiet marks
+   TYPE Geist throughout, weights for contrast
+   LAYOUT slim sticky readout bar; gauge across the top; sections with text beside a working widget; stacks below 760px */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0b0c0d,#eceef0);--panel:light-dark(#ffffff,#1d1f22);--rule:light-dark(#cfd2d6,#33363b);--mute:light-dark(#5b6170,#9aa0ab);--acc:#ff4f00;--acc2:light-dark(#d94300,#ff7a3d);--pale:light-dark(#ffc4a8,#7a3518);--quiet:light-dark(#7d8390,#7d8390);--soft:light-dark(#f4f5f6,#25282c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 14px;text-wrap:balance;max-width:40ch}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding:8px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+@media (max-width:720px){.nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+sup a{text-decoration:none;color:var(--acc);font-weight:600}
+.fn{font-size:14px;color:var(--mute);max-width:78ch;margin:22px 0 0;padding-left:20px}
+.fn li{margin-bottom:6px}
+.nav a{flex:none;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;color:var(--mute)}
+.nav a:hover,.nav a.on{background:var(--panel);color:var(--ink)}
+.hero{padding-top:clamp(24px,4vw,48px)}
+.lede{font-size:18px;color:var(--mute);max-width:64ch}
+.hero h1{max-width:none}
+.hero .lede{max-width:90ch}
+.case{background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--acc);border-radius:10px;padding:18px 20px;margin:22px 0 0;max-width:760px}
+.case h3{margin:0 0 8px}
+.case dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 18px;margin:0;font-size:16px}
+.case dt,.case dd{margin:0;padding:8px 0;border-top:1px solid var(--rule)}
+.case dt{color:var(--mute);font-size:14px;padding-top:10px}
+@media(max-width:600px){.case dl{grid-template-columns:minmax(0,1fr)}.case dd{border-top:0;padding-top:0}}
+.gauge{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 8px;margin-top:22px}
+.ghead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end}
+.big{font-size:clamp(44px,7vw,72px);line-height:1;font-weight:600;letter-spacing:-.03em;color:var(--acc2);font-variant-numeric:tabular-nums}
+.big small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0;margin-left:8px}
+.fig{position:relative;min-height:150px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Geist,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:12px 0;align-items:center}
+.ctl label{font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ctl input{grid-column:1/-1}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+input[type=range]:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:14px 0 4px}
+.read div{background:var(--soft);border-radius:8px;padding:10px 12px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read .hot b{color:var(--acc2)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.trio .panel p{font-size:15px;margin:0}
+.kv{font-size:15px;margin:0;padding:0;list-style:none}
+.kv li{padding:7px 0;border-top:1px solid var(--rule)}
+.kv li b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+#summary .kv li b{font-size:15px;color:var(--ink);font-weight:600}
+#summary .kv li b a{color:inherit;text-decoration:none}
+#summary .kv li b a:hover{text-decoration:underline}
+.stackbar{display:flex;height:56px;border-radius:6px;overflow:hidden;margin:10px 0 4px;font-size:13px}
+.stackbar div{display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rows{margin:10px 0}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.row .track{height:20px;background:var(--soft);border-radius:3px;position:relative;overflow:hidden}
+.row .track div{position:absolute;top:0;bottom:0;border-radius:2px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.tot{font-weight:600}
+.cols-chart{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1px solid var(--rule);margin:10px 0 4px}
+.cols-chart div{flex:1;display:flex;flex-direction:column-reverse;height:100%}
+.cols-chart i{display:block}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.grid4 .panel h3{font-size:17px}
+.grid4 .panel p{font-size:15px;margin:0}
+.xtra{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.xtra{grid-template-columns:minmax(0,1fr)}}
+.xtra .panel{display:flex;flex-direction:column;gap:8px}
+.xtra .panel h3{margin:0}
+.xtra .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-weight:600}
+.xtra .eg{margin-top:auto;padding-top:10px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+.xtra .eg b{color:var(--ink)}
+.cgbar{position:relative;height:34px;margin:18px 0 30px;background:var(--soft);border-radius:4px}
+.cgbar .sg{position:absolute;top:0;bottom:0}
+.cgbar .bl{position:absolute;top:-8px;bottom:-8px;width:3px;margin-left:-1px;background:var(--ink)}
+.cgbar .bt{position:absolute;top:44px;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.sum{margin:16px 0 4px;border-top:1px solid var(--rule)}
+.sum-h{font-size:13px;color:var(--mute);padding:10px 0 2px}
+.sum-r{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.sum-r b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum-r.tot{border-bottom:2px solid var(--ink)}
+.sum-r.tot b{font-size:24px;color:var(--acc2)}
+.formula{font-size:15px;background:var(--soft);border-left:3px solid var(--acc);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0;max-width:68ch}
+.alt{background:var(--panel)}
+.alt .panel,.alt .gauge{background:var(--bg)}
+.alt svg text{stroke:var(--bg)}
+.alt .read div{background:var(--panel)}
+footer{font-size:14px;color:var(--mute)}
+footer li{margin:4px 0}
+@media(max-width:760px){.cols,.trio{grid-template-columns:minmax(0,1fr)}html{scroll-padding-top:64px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;text-align:left;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}.stack td.n{display:flex;justify-content:space-between;gap:12px;text-align:right}.stack td.n::before{display:inline;font-size:inherit}.row{grid-template-columns:6.5em minmax(0,1fr) 4.8em}}
+@media(prefers-reduced-motion:no-preference){.ptr{transition:transform .35s ease}}
+details.more{margin-top:22px;border-top:1px solid var(--rule)}
+details.more>summary{cursor:pointer;font-weight:600;font-size:17px;padding:12px 0;list-style:none;color:var(--ink)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:'+';display:inline-block;width:1.2em;color:var(--acc2);font-weight:700}
+details.more[open]>summary::before{content:'−'}
+details.more>summary:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <nav class="nav" id="nav">
+    <a href="#summary">In brief</a><a href="#case1">Case 1</a><a href="#principles">Principles</a><a href="#challenges">Fixes</a><a href="#result">Case 1 result</a><a href="#market-example">Case 2</a><a href="#se-fund">Case 3</a><a href="#checklist">Checklist</a><a href="#sources">Sources</a>
+  </nav>
+</div></div>
+
+<header class="band hero"><div class="wrap">
+  <h1>Applying EA Cost Effectiveness Principles to Impact Investments</h1>
+  <p class="lede">Effective altruist funders compare what they fund by estimated impact per dollar against a bar. Investments strain that method: money comes back, and the main claim is often a change in the whole market. This walkthrough explains the principles behind the method, shows where investments don't work well with existing models, and proposes fixes that allow for the models to incorporate the unique elements of impact investments while staying true to EA principles.</p>
+</div></header>
+
+<section class="band" id="summary"><div class="wrap">
+  <h2>In brief</h2>
+  <div class="cols">
+    <div>
+      <h3>The principles</h3>
+      <ul class="kv">
+        <li><b><a href="#principles">1. Every dollar has to beat a bar</a></b>Funders compare the good a dollar does with its best other use. Coefficient Giving's bar for global health and wellbeing is about 1,000 $CG per dollar it spends.</li>
+        <li><b><a href="#counterfactual">2. Only the difference you make counts</a></b>Impact is the outcome with the intervention minus the outcome without it, net of borrowers who would have borrowed anyway and gains taken from neighbours.</li>
+        <li><b><a href="#evidence">3. Build every number from the best evidence</a></b>Start from rigorous trials, and pull weakly supported claims toward what similar programmes usually achieve.</li>
+        <li><b><a href="#probability">4. Weigh every claim by how likely it is</a></b>Discount each link in the causal chain by the chance it holds, and judge by the average outcome across everyone reached.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The fixes for investments</h3>
+      <ul class="kv">
+        <li><b><a href="#cost">1. Measure cost as the grant equivalent</a></b>A loan's cost is the subsidy: what goes out minus the present value of what comes back.</li>
+        <li><b><a href="#recycling">2. Relending spreads one-time costs over more borrowers, but recurring costs are paid again each cycle</a></b>A one-off grant is shared across every borrower the loan reaches over several cycles; a concession repeated each cycle costs the funder again each time.</li>
+        <li><b><a href="#trap">3. When the funder's cost is near zero, compare net value rather than a ratio</a></b>As the funder's cost approaches zero the ratio explodes, so compare net value with giving the same money at the bar.</li>
+        <li><b><a href="#market">4. Value market effects as a change in the market's path</a></b>Credit the change in the chance and size of commercial activity that follows, net of what would have happened anyway. That ranges from a few named lenders replicating a product to a whole market arriving sooner, and can be applied at the investor level (e.g. shifting capital market behaviour) or investee level (e.g. replication of pioneer firm models).</li>
+        <li><b><a href="#credit">5. Give the credit to the capital that made the deal possible</a></b>Multiply the programme's value by the chance the deal needed the catalytic money, and give all of it to the catalytic funders (those who accept more risk or less return so the deal happens), shared by subsidy.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:26px">Three cases</h3>
+  <ul class="kv" style="max-width:78ch">
+    <li><b><a href="#case1">Case 1: A concessional loan to an MFI</a></b>Deliberately narrow: one product, one income outcome, one funder and trial evidence. It is used to illustrate the principles and the five fixes.</li>
+    <li><b><a href="#market-example">Case 2: A capital market building fund</a></b>Adds layered capital, sharing credit among catalytic investors, and a market shift across a continent that rests on assumptions about how much sooner and how large.</li>
+    <li><b><a href="#se-fund">Case 3: An opportunistic social enterprise fund</a></b>Adds valuing deals not yet chosen, converting outcomes into one unit, customers who pay, equity's skewed returns and exits, and how leverage and market building by pioneers can let an investment beat grants in sectors where grants have found little.</li>
+  </ul>
+</div></section>
+
+<section class="band alt" id="case1"><div class="wrap">
+  <h2>Case 1: A concessional loan to an MFI</h2>
+  <p class="lede" style="max-width:68ch">The principles and fixes below use this loan as their example. It is concessional: cheaper than the MFI could borrow from the market. It is also deliberately narrow: one product, one outcome (income), one funder, trial evidence, and market effects limited to replication by a few named lenders. That makes it the clearest place to show the method, where investments break it, and the five fixes. Cases 2 and 3 add the issues it leaves out.</p>
+  <div class="case">
+    <h3>The deal</h3>
+    <dl>
+      <dt>The deal</dt><dd>A $5M loan for 3 years at 4% to a microfinance institution (MFI)</dd>
+      <dt>Its purpose</dt><dd>First loans of $500 to 10,000 people who already run a small business but have no credit history</dd>
+      <dt>Market alternative</dt><dd>The MFI could borrow commercially at about 12%</dd>
+      <dt>Alongside it</dt><dd>A $300k grant from the same funder to build the new product</dd>
+    </dl>
+  </div>
+  <p class="note">The MFI and its terms are invented. The income gain comes from microcredit trials (Principle 3); other inputs are assumptions, flagged where used. Sliders in each principle and fix feed the Case 1 result after Fix 5.</p>
+</div></section>
+
+<section class="band" id="principles"><div class="wrap">
+  <h2>Principle 1: Every dollar has to beat a bar</h2>
+  <div class="cols">
+    <div>
+      <p>An effective altruist funder asks of every option: how much good does a dollar do here, compared with its best other use? That best other use sets a <b>bar</b>, like a hurdle rate. Options well below it are usually not funded, even if they sound worthwhile. Funders treat their estimates as rough, so close to the bar a strong qualitative case, or the value of what a grant would teach them, can tip the decision.</p>
+      <p>The "good" is usually health or income. Coefficient Giving (formerly Open Philanthropy) measures both in one unit, <b>$CG</b>: the benefit of giving $1 to someone earning $50,000 a year. Income is valued on a log scale, so $1 to someone living on $500 a year is worth about 100 $CG; a year of healthy life is about 100,000 $CG. Cases 1 and 2 cover only income; Case 3 adds health.</p>
+      <div class="panel">
+        <div class="ctl"><label for="inc">Annual income per person of whoever gains $1</label><output id="incO">$500</output><input type="range" autocomplete="off" id="inc" min="0" max="100" value="17"></div>
+        <div class="read"><div class="hot"><span>Value of that $1</span><b id="incV">100 $CG</b></div><div><span>Dollars to them needed to match the bar</span><b id="incN">$10</b></div></div>
+        <p class="note">$CG per dollar ≈ 50,000 ÷ income, for small gains. For a household, Coefficient Giving applies the household's percentage gain to every member.</p>
+      </div>
+    </div>
+    <div>
+      <h3>How three funders measure impact</h3>
+      <ul class="kv">
+        <li><b>Coefficient Giving</b>Unit: $CG; value = 50,000 × people × ln(1 + proportional income gain) × years. Bar for global health and wellbeing: about 1,000 $CG per dollar since July 2026 (about 2,000 before), equal to a healthy year per $100. No pure time preference; an uncertainty discount for very long horizons.</li>
+        <li><b>GiveWell</b>Unit: multiples of a benchmark: the value of giving cash to people living on $2.15 a day (2017 purchasing power), measured by their extra consumption. Coefficient Giving converts one unit to about 222 $CG, reflecting how GiveWell values that benchmark, not the 50,000 ÷ income rule. Bar: 6× the benchmark since May 2026, down from 8× in 2025. Explicit adjustments for internal and external validity.</li>
+        <li><b>GitLab Foundation</b>Two rulers; a programme must clear either: at least $100 of discounted lifetime earnings per $1, or under $1,000 to double one person's lifetime income.</li>
+      </ul>
+      <h3 style="margin-top:18px">The same ideas in investment terms</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Investment idea</th><th>Cost-effectiveness equivalent</th></tr></thead><tbody>
+        <tr><td>Hurdle rate</td><td>The bar: 1,000 $CG (Coefficient Giving); 6× GiveWell's benchmark; $100 of lifetime income per $ (GitLab)</td></tr>
+        <tr><td>Alpha over a benchmark</td><td>Impact over the counterfactual</td></tr>
+        <tr><td>Risk-adjusted expected NPV</td><td>Probability- and validity-weighted benefit</td></tr>
+        <tr><td>Capital deployed</td><td>Not the denominator in this model: the subsidy is</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="counterfactual"><div class="wrap">
+  <h2>Principle 2: Only the difference you make counts</h2>
+  <div class="cols">
+    <div>
+      <p>Impact is the outcome with the intervention minus the outcome without it: the counterfactual. The development finance term, additionality, is related but usually narrower: would the investment have happened without the financier, not how much the outcome changed. EA models take a broader view: a borrower who could have got a similar loan elsewhere gains little from this one, regardless of the level of investor additionality for the loan to the MFI.</p>
+      <p>This principle leads to two deductions applying to results observed for borrowers in the case study. <b>Borrowers who would have borrowed anyway</b>, from another lender or an informal one: "new to credit" helps, but some would have found credit within a year or two. <b>Displacement</b>: a new shop can take sales from the one next door, so part of the gain is a neighbour's loss.</p>
+      
+      
+      <p>The frameworks handle this similarly. GiveWell adjusts both for what other funders would have paid for anyway and for other funders' money a programme draws in, which it counts at what that money would otherwise have achieved. Coefficient Giving credits outcomes that would eventually happen anyway only as a speed-up: five years by default (mainly for policy change), shorter in crowded areas, longer in neglected ones.</p>
+    </div>
+    <div class="panel">
+      <h3>Adjusting the headline result for what would have happened anyway, per $5M lent</h3>
+      <div class="rows" id="wf"></div>
+      <div class="ctl"><label for="addl">Borrowers who could not have got a similar loan elsewhere</label><output id="addlO">60%</output><input type="range" autocomplete="off" id="addl" min="10" max="100" value="60"></div>
+      <div class="ctl"><label for="disp">Share of gains taken from neighbouring businesses</label><output id="dispO">20%</output><input type="range" autocomplete="off" id="disp" min="0" max="60" value="20"></div>
+      <p class="note">Gain per borrower household: <span id="g2">$400</span> a year for 3 years, set under Principle 3.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="evidence"><div class="wrap">
+  <h2>Principle 3: Build every number from the best evidence available</h2>
+  <div class="cols">
+    <div>
+      <p>EA funders put significant value on rigorous, empirical, counterfactual-based evidence as the basis for all assumptions. The key one here is the income gain per borrower, which drives every result. It is a causal claim, and the best evidence for causal claims is randomized trials, ideally several.</p>
+      <p>Microcredit has unusually good evidence: seven randomized trials (Bosnia and Herzegovina, Ethiopia, India, Mexico, Mongolia, Morocco, the Philippines) followed households for 14 to 40 months. Pooling them, Meager (2019) finds effects that are probably positive but small, with a real chance of none. Households without a business saw essentially no change in profit; those already running one gained more, but unpredictably.</p>
+      <p><b>Averaged over all borrowers, the gain is about $88 a year</b> (extra consumption). <b>This case uses $400,</b> because its MFI lends only to existing businesses, the group that gained most. The targeting section below shows how the $400 is built.</p>
+      <p>GiveWell works this way: it builds on trials and meta-analyses and adjusts explicitly for whether a result would replicate and apply elsewhere. It also argues that the weaker the evidence behind a big number, the more it should be pulled toward what similar programmes usually achieve (Karnofsky 2011).</p>
+    </div>
+    <div class="panel">
+      <h3>What seven trials found, per household a year</h3>
+      <div class="rows" id="forest"></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Pooled estimate, 95% interval</span><span><i style="background:var(--acc)"></i>Gain used in the model</span></div>
+      <p class="note">Meager (2019), Table 2: effects of access to microcredit in 2010 purchasing-power dollars per two weeks, × 26. Profit here is the household business's profit, which is only part of total income.</p>
+      <div class="ctl"><label for="gain">Gain used in the model, per borrower household a year</label><output id="gainO">$400</output><input type="range" autocomplete="off" id="gain" min="0" max="1000" step="10" value="400"></div>
+      <div class="ctl"><label for="val">Validity: will the trial result hold for this product here?</label><output id="valO">0.70</output><input type="range" autocomplete="off" id="val" min="20" max="100" value="70"></div>
+      <div class="read"><div><span>As a share of household income</span><b id="gainP">13.3%</b></div><div class="hot"><span>Gain needed to reach 1,000 from borrowers alone, before the credit step</span><b id="gainN">–</b></div></div>
+    </div>
+  </div>
+
+  <details class="more"><summary>Why these numbers: the basis and evidence for each input</summary>
+  <div class="scroll"><table class="stack"><thead><tr><th>Input</th><th>Value</th><th>Basis</th><th>Evidence</th><th>What would change it</th></tr></thead><tbody>
+    <tr><td>Income gain</td><td>$400 a year per borrower household</td><td>Built from the trials' $88 average and the $900 profit gain for existing businesses; the arithmetic is in the targeting section below</td><td>Medium: seven trials, but for business owners the gain varies widely by site, with roughly a 30% chance of none</td><td>A trial of loans to business owners without a credit history; the MFI's data on its borrowers' businesses</td></tr>
+    <tr><td>Duration</td><td>3 years</td><td>Trials followed households for 14 to 40 months; nothing is credited beyond that, though gains may last longer<sup><a href="#fn1" id="fr1">1</a>,<a href="#fn2" id="fr2">2</a></sup></td><td>Medium</td><td>Longer follow-up of the same households</td></tr>
+    <tr><td>Household income and size</td><td>$3,000 a year; 5 people</td><td>Stylized; a little higher than for households without a business. Gain and income must be in the same units (purchasing-power dollars), since value depends on their ratio</td><td>Assumed</td><td>A national household survey for the MFI's area</td></tr>
+    <tr><td>Borrowers without an alternative</td><td>60%</td><td>Assumed. The trials' control groups could also borrow elsewhere, so the gain is already partly net of this; the deduction is kept because this MFI's borrowers may have more alternatives than the trial populations, and applied in full it may count some alternatives twice</td><td>Assumed</td><td>Credit-bureau data on what applicants borrowed before and elsewhere</td></tr>
+    <tr><td>Displacement</td><td>20%</td><td>Assumed. Trials randomized by community partly capture effects on neighbours; those randomized by individual do not</td><td>Assumed</td><td>Community-level trials measuring non-borrowers' sales</td></tr>
+    <tr><td>Validity</td><td>0.70</td><td>Seven trials give strong internal validity, but they studied general expansions of access; none focused on loans to business owners without a credit history. The $400 already allows for weaker evidence on targeting; the 0.70 covers whether results from other countries and years hold here. The two overlap somewhat, so the estimate is cautious</td><td>Judgement</td><td>Evidence on business owners without a credit history specifically</td></tr>
+  </tbody></table></div>
+  <ol class="fn">
+    <li id="fn1">Gains may last beyond the trial period. In Hyderabad, households that already ran a business were still ahead six years later, with about 35% more business assets and roughly double the revenue (Banerjee, Breza, Duflo and Kinnan). That is one site, and the loans may have sped up growth that would have come anyway. <a href="#fr1">↩</a></li>
+    <li id="fn2">Some borrowers may move on to bank credit. In Rwanda, microloans let unbanked borrowers build credit histories and move to commercial banks, helped by a credit bureau (Agarwal et al., 2023). If 20% of added borrowers kept half the gain for three more years (assumed), borrowers-only value would rise by about a tenth, and the programme's by about 4%. Against it: those who move on are the likeliest to have found credit anyway. <a href="#fr2">↩</a></li>
+  </ol>
+  </details>
+
+  <details class="more"><summary>When there are no trials, and adjusting a reported gain for its evidence</summary>
+  <div class="cols" style="margin-top:8px">
+    <div>
+      <h3>When there are no trials</h3>
+      <p>Most investments, including growth-firm and fund investments, have no randomized evidence. That calls for more caution in building the estimate:</p>
+      <p><b>1. Borrow from the closest trials</b> and discount for the distance: a different product, population or country lowers validity.</p>
+      <p><b>2. Use the best comparison you can find.</b> Quasi-experimental designs (credit-score cut-offs, staggered branch openings, difference-in-differences) beat before-and-after data, which credits the borrower's own progress to the loan.</p>
+      <p><b>3. Build the number from checkable parts</b>: loan size, returns in comparable businesses, the share of profit reaching the household. Then test it against whatever outcomes exist.</p>
+      <p><b>4. Pull weak claims toward the norm.</b> Large effects from weak evidence usually shrink when measured properly. Start from what similar programmes achieve and move toward the claim only as far as its evidence justifies.</p>
+      <p><b>5. Report what the number would need to be to clear the bar.</b> State the gain needed to clear the bar. If no plausible evidence could support it, stop; if it could, the case rests on collecting that evidence.</p>
+      <p><b>6. Pay for the evidence.</b> Build an evaluation into the deal, such as opening branches in random order or tracking borrowers through a credit bureau. For a funder making similar deals, the information can be worth more than the deal. Highly evidence-oriented funders may be willing to pay for rigorous evidence generation on important questions as part of their grants.</p>
+    </div>
+    <div class="panel">
+      <h3>Adjusting a reported gain for the strength of its evidence</h3>
+      <p style="font-size:15px">Suppose the MFI reports a bigger gain for its own borrowers. Start from what the trials support, $400 a year, and move toward the claim in proportion to the strength of its evidence.</p>
+      <div class="ctl"><label for="claim">Reported gain per household a year</label><output id="claimO">$1,000</output><input type="range" autocomplete="off" id="claim" min="0" max="2000" step="10" value="1000"></div>
+      <div class="seg" role="group" aria-label="Evidence behind the claim" id="ladder"></div>
+      <div class="read"><div><span>Weight on the claim</span><b id="ladW">–</b></div><div class="hot"><span>Gain to use</span><b id="ladG">–</b></div></div>
+      <div class="seg"><button id="ladUse">Use this gain in the model</button></div>
+      <p class="note">The weights are illustrative judgements; no funder has published a convention for them.</p>
+    </div>
+  </div>
+  </details>
+
+  <h3 style="margin-top:34px">"But our MFI reaches the people who gain most"</h3>
+  <p style="max-width:70ch;margin-top:0">A common reply to a small average: it mixes people who gain a lot with people who gain nothing, and this programme reaches the first group. That can be true, but it is a second claim needing its own evidence: that the feature the programme selects on predicts bigger gains, and that the programme actually has it. The estimate moves from the average only as far as that evidence goes. The MFI case rests on such a claim: it lends only to people already running a business.</p>
+  <details class="more"><summary>What the evidence can support, and how the $400 is built</summary>
+  <div class="panel" style="max-width:78ch">
+        <h3 style="font-size:17px">What the evidence can support</h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>If the MFI</th><th>Gain per household a year</th><th>Borrowers only, $CG per $</th></tr></thead><tbody>
+          <tr><td>Lends to anyone with no credit history, most of whom do not yet run a business</td><td>Below the average: $0–100</td><td class="n">0–120</td></tr>
+          <tr><td>Lends only to people already running a business <b>(this case)</b></td><td><b>$300–500</b>, central about $400, with roughly a 30% chance of none</td><td class="n">290–480</td></tr>
+          <tr><td>Also screens with a tested method, such as community ranking or psychometric scoring</td><td>Somewhat higher, but each method rests on one or two studies</td><td class="n">—</td></tr>
+        </tbody></table></div>
+        <p class="note">The central $400 applies the shrinkage rule above: from the $88 average, move half way toward business owners' $900 profit gain (Meager, 2022) (the weight for trials of similar programmes), then cut by a fifth (assumed), because not all profit reaches household income and consumption barely rose: $88 + 0.5 × ($900 − $88) ≈ $490, × 0.8 ≈ $400. The first row assumes household income of $2,500, the others $3,000; other inputs at their defaults.</p>
+  </div>
+  </details>
+</div></section>
+
+<section class="band alt" id="probability"><div class="wrap">
+  <h2>Principle 4: Weigh every claim by how likely it is</h2>
+  <div class="cols">
+    <div>
+      <p>Funders use expected values, which average over the full range of outcomes. Each link in the causal chain is discounted by the chance it holds: that the MFI builds and runs the product, and that the evidence holds here (validity, Principle 3).</p>
+      <p>Expected value also means averaging over everyone reached, including those who gain little. Even among business owners, some gain a lot, many little, and at some sites the effect was negative. The $400 is the average, and the average is what a funder buys.</p>
+    </div>
+    <div class="panel">
+      <div class="ctl"><label for="ps">Chance the MFI delivers the product as planned</label><output id="psO">85%</output><input type="range" autocomplete="off" id="ps" min="20" max="100" value="85"></div>
+      <div class="read"><div><span>Validity, from Principle 3</span><b id="valO2">0.70</b></div><div><span>Share of value kept</span><b id="combO">60%</b></div><div><span>Expected value, $CG</span><b id="evO">268M</b></div><div class="hot"><span>Borrowers only, one cycle, $CG per $</span><b id="dirO">387</b></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="challenges"><div class="wrap">
+  <h2>Where investments don't fit the standard method</h2>
+  <p>The method was built for grants: money goes out once and a benefit follows. A loan strains it in three places.</p>
+  <div class="trio">
+    <div class="panel"><h3>Measuring cost</h3><p>Unlike a grant, money comes back through repayment. The cost is the subsidy within the $5M, and it depends on whose money, what discount rate and what happens to repayments.</p></div>
+    <div class="panel"><h3>Measuring benefit</h3><p>The main hope is often not the first 10,000 borrowers but what follows: the MFI keeps lending on commercial money and others copy it. That benefit lies outside the deal.</p></div>
+    <div class="panel"><h3>Why cost and benefit must be estimated together</h3><p>The closer the terms are to market, the cheaper the loan looks and the less likely the MFI needed it. Cost, additionality and market effects must be estimated together.</p></div>
+  </div>
+  <div class="panel" style="margin-top:22px;max-width:78ch">
+    <h3>Before the numbers: Would the change last without the support?</h3>
+    <p style="margin-top:0">Start with the walk-away test: if the support succeeded and were then withdrawn, would the better market hold? If customers can pay what it costs to serve them at scale, and other firms or lenders could enter at that price, the gap is temporary, and support that ends can close it. If not, the gap is permanent, and the case needs a payer who stays.</p>
+    <p>Two misdiagnoses follow. A <b>bridge to nowhere</b> treats a permanent gap as temporary: the product collapses when the support ends. Fix 2's repeated concessions and Fix 4's commercial stream test for this. A <b>windfall</b> pays for what the market would have done anyway. Fix 3's near-market terms and Fix 5's chance the deal needed the money test for this.</p>
+    <p class="note" style="margin-bottom:0">The test and both terms come from the Impact Financing Framework (Isaacs, 2026).</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="cost"><div class="wrap">
+  <h2>Fix 1: Measure cost as the grant equivalent</h2>
+  <div class="cols">
+    <div>
+      <p>The grant equivalent is what goes out minus the present value of what is expected back: the grant that would cost the funder the same.</p>
+      <div class="formula">Grant equivalent = loan − PV(expected interest) − PV(expected repayment), plus any grants</div>
+      <p><b>The grant equivalent already includes risk.</b> Expected losses from default and, for local-currency loans, devaluation cut the expected repayment and so raise the subsidy.</p>
+      <p><b>Grants and loans are costed on the same basis.</b> Both count at face value, and the bar already charges each dollar for its alternative use; the loan is then credited for what comes back.</p>
+      <p><b>The discount rate only values money coming back:</b> what is a dollar returned in year 3 worth in today's grant dollars? It is the funder's own time value of money: roughly the endowment's return for a funder weighing giving now against giving later, near zero for money that would sit in cash (which makes loans look cheap). Use the same rate for grants paid in instalments.</p>
+      <p><b>Discounting at a market rate answers a different question.</b> At the MFI's 12% commercial rate, on the contractual payments (the rate already prices default), you get the value of the concession to the MFI: not the funder's cost, but a guide to how far the terms are from market. A large gap suggests the loan offers what the market does not (Principle 2); a gap near zero, that the MFI could have borrowed anyway (Fix 3).</p>
+      <p><b>Guarantees and first-loss cover cost what they are expected to pay, not their face value.</b> Their expected cost is the chance they are called times the amount drawn, plus the cost of holding capital against the commitment, plus the funder's own work to arrange the deal. A $5M guarantee with a 10% chance of being called and half drawn if so expects to pay $0.25M; if holding the reserve costs $0.15M and arranging the deal $0.1M, its cost is $0.5M (all assumed). So a large guarantee that is rarely called can cost less than a small grant, while one called again and again suggests the gap it covers is permanent.</p>
+      <p><b>Count the funder's own work.</b> Staff time and technical assistance to arrange a deal are costs, like the $300k grant here. None of the cases counts the funders' own staff time, which flatters them slightly.</p>
+      <p class="note">Coefficient Giving has not published how it costs loans or other returning capital; its guides define cost as what it spends. See the note under the Case 1 result for what this model adds.</p>
+    </div>
+    <div class="panel">
+      <h3>Where the $5M goes, in present value</h3>
+      <div class="stackbar" id="stack" aria-label="Loan decomposition"></div>
+      <div class="legend"><span><i style="background:var(--quiet)"></i>Interest</span><span><i style="background:var(--ink)"></i>Repayment</span><span><i style="background:var(--acc)"></i>Grant equivalent</span></div>
+      <p class="note" id="stackNote"></p>
+      <div class="ctl"><label for="ir">Interest rate charged to the MFI</label><output id="irO">4.0%</output><input type="range" autocomplete="off" id="ir" min="0" max="120" value="40"></div>
+      <div class="ctl"><label for="el">Expected loss of principal</label><output id="elO">3%</output><input type="range" autocomplete="off" id="el" min="0" max="25" value="3"></div>
+      <div class="ctl"><label for="rr">Funder's time value of money (discount rate)</label><output id="rrO">6.0%</output><input type="range" autocomplete="off" id="rr" min="20" max="120" value="60"></div>
+      <div class="read"><div><span>Funder cost, incl. $0.3M grant</span><b id="fcO">–</b></div><div><span>Value of the concession to the MFI, at 12%</span><b id="srO">–</b></div><div class="hot"><span>$CG per $, one cycle</span><b id="geD">–</b></div></div>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">One cost: What the catalytic funders give up</h3>
+  <p style="max-width:72ch;margin-top:0">The cost is what the catalytic funders give up, valued at their own time value of money, plus any grant: here <b id="ctwF">–</b>, from one funder. With several catalytic funders, add up what each gives up; Fix 5 then shares the credit.</p>
+  
+  <p style="max-width:72ch" id="ctwP">On the loan alone, the concession is worth $0.96M to the MFI but the funder gives up only $0.39M: the funder discounts repayments at its own 6.0%, the market at 12%. Using the larger figure as the cost would make the loan look worse than it is.</p>
+</div></section>
+
+<section class="band" id="recycling"><div class="wrap">
+  <h2>Fix 2: Relending spreads one-time costs over more borrowers, but recurring costs are paid again each cycle</h2>
+  <div class="cols">
+    <div>
+      <p>When the MFI repays, the funder can lend again. That cuts cost per borrower in proportion to the number of cycles only for the part of the cost paid once.</p>
+      <p><b>One-time costs</b>, like the $300k grant, spread over every borrower the loan ever reaches: four cycles cut them per borrower to about a quarter, or a third if later borrowers are less additional.</p>
+      <p><b>Recurring costs</b> come back every cycle. Each time the $5M is relent at 4%, the funder again delays granting that money elsewhere and again bears expected losses. Four cycles cost about three times one cycle's subsidy once later cycles are discounted, so cost per borrower falls somewhat, or stays flat if later borrowers are less often without an alternative.</p>
+      <p>So recycling pays most when the concession ends after the first cycle: that cycle proves the product, and later cycles cost the funder nothing while borrowers still lack alternatives. A concession every cycle for several cycles implies a lower chance of a commercial stream afterwards (Fix 4).</p>
+      <p>It also matters what happens to the repaid money. Back in the funder's general budget, they are a straight offset; locked in a revolving fund, they are worth only what that fund achieves, which may be below the bar.</p>
+    </div>
+    <div class="panel">
+      <div class="ctl"><label for="cy">Lending cycles of 3 years</label><output id="cyO">1</output><input type="range" autocomplete="off" id="cy" min="1" max="6" value="1"></div>
+      <div class="seg" role="group" aria-label="Subsidy pattern"><button id="subK" aria-pressed="true">Concession every cycle</button><button id="subS" aria-pressed="false">Concession ends after cycle 1</button></div>
+      <div class="ctl"><label for="fd">Fall per cycle in borrowers without an alternative</label><output id="fdO">15%</output><input type="range" autocomplete="off" id="fd" min="0" max="40" value="15"></div>
+      <h3 style="font-size:16px;margin-top:10px">Cost per additional borrower, after each cycle</h3>
+      <div class="rows" id="cyRows"></div>
+      <div class="legend"><span><i style="background:var(--pale)"></i>One-time grant</span><span><i style="background:var(--acc)"></i>Recurring loan subsidy</span></div>
+      <p class="note">When the concession ends, later cycles are lent at the funder's break-even rate (cost zero) with a third fewer borrowers lacking an alternative, since terms are closer to market. Assumed values.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="trap"><div class="wrap">
+  <h2>Fix 3: When the funder's cost is near zero, compare net value rather than a ratio</h2>
+  <div class="cols">
+    <div>
+      <p><b>Why the ratio fails near zero cost.</b> The usual score divides good done by the funder's cost. As the rate charged rises toward the 12% market rate, that cost shrinks: the loan alone costs nothing at about <span id="beL">7.0%</span>, and with the grant at about <span id="beT">9.2%</span>. Dividing by nearly zero gives a huge score for no extra good. A loan doing 268M $CG of good scores 268,000 per $ at a cost of $1,000; at zero cost the score is undefined; if the funder makes money it turns negative.</p>
+      <p><b>Using net value instead.</b> Compared with giving the same money to an option that just meets the bar, how much extra good does the deal do?</p>
+      <div class="formula">Net value = good done − bar × funder's cost<br>In dollars: good done ÷ 1,000 − funder's cost</div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Funder's cost</th><th>Net value</th></tr></thead><tbody>
+        <tr><td>$0</td><td>+$268k: as much good as giving away $268k, for nothing</td></tr>
+        <tr><td>$1,000</td><td>+$267k: almost unchanged</td></tr>
+        <tr><td>Funder makes $100k</td><td>+$368k: the same good, plus $100k it can give elsewhere</td></tr>
+      </tbody></table></div>
+      <p>Net value moves smoothly where the ratio jumps, and whenever cost is positive it gives the same verdict: above the bar means positive, below means negative.</p>
+      <p><b>A reality: near market terms, the loan is less likely to be additional.</b> If the MFI could borrow at 12% commercially, it would have made the same loans anyway. The chart can let the share of borrowers without an alternative fall as the rate nears market, standing in for both levels: near market, the MFI and its borrowers are both more likely to have had other options. How fast is unmeasured, so assumed. A deal that does good and repays more than the funder's cost of money is rare: ask why commercial lenders aren't already making it.</p>
+    </div>
+    <div class="panel">
+      <div class="seg" role="group" aria-label="Counterfactual assumption"><button id="cpOff" aria-pressed="false">Counterfactual share fixed</button><button id="cpOn" aria-pressed="true">Falls toward market</button></div>
+      <div class="fig" style="min-height:280px"><svg id="tsvg" role="img" aria-label="Value per dollar against interest rate charged"></svg></div>
+      <div class="ctl"><label for="ir2">Interest rate charged to the MFI</label><output id="ir2O">4.0%</output><input type="range" autocomplete="off" id="ir2" min="0" max="120" value="40"></div>
+      <div class="read"><div><span>Funder cost</span><b id="tC">–</b></div><div><span>Borrowers without an alternative</span><b id="tA">–</b></div><div><span>$CG per $</span><b id="tR">–</b></div><div class="hot"><span>Net value vs giving at the bar</span><b id="tN">–</b></div></div>
+      <p class="note">One cycle, borrowers only, before Fix 5's credit step. Net value is in dollars: good done priced at the bar, minus the funder's cost. The headline holds additionality at the Principle 2 setting, so above a rate of about 6%, read net value here.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="market"><div class="wrap">
+  <h2>Fix 4: Value market effects as a change in the market's path</h2>
+  <div class="cols">
+    <div>
+      <p>The strongest case for this loan is what follows. If lending to first-time borrowers proves profitable, the MFI continues on commercial money and other lenders copy it: the subsidy buys a stream of borrowers that needs no further subsidy.</p>
+      <p>Here the market effect is deliberately narrow: <b>replication</b> by a few identifiable lenders in one market. Each can be named, and its added borrowers counted. Effects on a whole market are a different problem, taken up in the <a href="#market-example">market-building example</a>.</p>
+      <p>Estimating the eventual market and claiming a share answers the wrong question. Compare paths with and without the loan: how much more likely is a self-sustaining product, and how many extra borrowers follow? That needs four numbers, which models often collapse into one:</p>
+      
+      <p>1. the <b>chance</b> it happens because of the support; 2. the <b>scale and length</b> of the unsubsidised stream; 3. the <b>benefit per borrower</b> once lending is on commercial terms, usually lower, because rates are higher and lenders drift toward better-off borrowers; 4. the share of later borrowers who <b>could not have borrowed elsewhere</b>, since other lenders are now active.</p>
+      <div class="formula">Market value = Σ change in probability × value of outcome − crowding out − harm from a visible failure</div>
+      <p>The commercial stream starts after the funder's last cycle (Fix 2). Needing a concession every cycle is evidence the product is not yet viable, so set the chance with the loan lower.</p>
+      <p>Downsides belong in the sum: cheap money can crowd out commercial lenders, teach the MFI to expect subsidy, or, if first-time borrowers default visibly, put others off the segment. The commercial stream also assumes the product pays on commercial money: that pricing covers acquisition costs, credit losses, delivery and financing at 12% while borrowers still gain. This model assumes it; a fuller case would check the unit economics.</p>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:16px">Expected additional first-time borrowers a year</h3>
+      <div class="cols-chart" id="mchart" aria-label="Expected additional borrowers by year"></div>
+      <div class="axis"><span>Year 1</span><span id="mEnd">Year 11</span></div>
+      <div class="legend" style="margin-top:6px"><span><i style="background:var(--acc)"></i>Funded lending</span><span><i style="background:var(--pale)"></i>MFI continues on commercial money</span><span><i style="background:var(--quiet)"></i>Other lenders copy</span></div>
+      <div class="ctl"><label for="p0">Chance the MFI comes to lend to first-time borrowers on commercial money anyway, if this product does not launch now</label><output id="p0O">30%</output><input type="range" autocomplete="off" id="p0" min="0" max="100" value="30"></div>
+      <div class="ctl"><label for="p1">Chance it does so if the product launches with this loan</label><output id="p1O">50%</output><input type="range" autocomplete="off" id="p1" min="0" max="100" value="50"></div>
+      <p class="note" id="dPO" style="margin-top:-4px">The loan is credited with the difference: 20 percentage points.</p>
+      <p class="note" id="mWarn" style="color:var(--ink)" hidden></p>
+      <div class="ctl"><label for="cyr">Years the commercial stream lasts</label><output id="cyrO">8</output><input type="range" autocomplete="off" id="cyr" min="1" max="15" value="8"></div>
+      <div class="ctl"><label for="ci">Benefit per later borrower, compared with a borrower of the funded loan</label><output id="ciO">70%</output><input type="range" autocomplete="off" id="ci" min="20" max="100" value="70"></div>
+      <div class="ctl"><label for="ca">Later borrowers who could not have got a loan from another lender</label><output id="caO">50%</output><input type="range" autocomplete="off" id="ca" min="10" max="100" value="50"></div>
+      <div class="ctl"><label for="pdp">Added chance two peer lenders copy it, in percentage points</label><output id="pdpO">+10 pts</output><input type="range" autocomplete="off" id="pdp" min="0" max="50" value="10"></div>
+      <div class="sum">
+        <div class="sum-h">What this adds up to, in $CG per dollar of subsidy</div>
+        <div class="sum-r"><span>Borrowers the loan reaches directly</span><b id="mD">–</b></div>
+        <div class="sum-r"><span>+ Market effects: the MFI continuing and peers copying, times the change in chance</span><b id="mM">–</b></div>
+        <div class="sum-r tot"><span>= Programme total, before the credit step in Fix 5</span><b id="mT">–</b></div>
+      </div>
+      <p class="note" id="mNeed"></p>
+      <p class="note">Commercial stream: 10,000 new borrowers a year; peers 5,000 each. Its length is how long the product persists on commercial money, counted in full. Case 2 credits a change in the chance of a continent-wide market for only five years, because that market would probably arrive eventually; a single lender's product that does not launch now is not assumed to arrive later. That difference, 8 years and the other values here are assumptions.</p>
+    </div>
+  </div>
+  <details class="more"><summary>Market effects can reach far beyond lending</summary>
+  <div style="max-width:70ch">
+  <p style="margin-top:0">Here the market effect is replication within one market. Many investments aim wider: the first firm in a new industry can draw in suppliers, trained workers and investors; a growing firm creates jobs, pays taxes and can raise productivity around it. The same three rules apply to each:</p>
+  <p><b>1.</b> Compare the economy's path with and without the investment. <b>2.</b> Value the difference as income gains to people, in the funder's units. <b>3.</b> Count each gain only once.</p>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Effect</th><th>Example</th><th>What to count</th><th>Main way it gets overcounted</th></tr></thead><tbody>
+    <tr><td><b>Replication within the market</b> (this case)</td><td>The MFI keeps lending to first-time borrowers; two peers copy</td><td>Extra borrowers × gain per borrower × change in chance, as the calculator above does</td><td>Borrowers who would have got credit elsewhere</td></tr>
+    <tr><td><b>Seeding a new industry</b></td><td>The first lender to farmers in a region shows it pays; input dealers, processors and other lenders follow</td><td>Change in the chance, or the timing, of the industry forming × income gains to the people in it (see Cases 2 and 3)</td><td>It might have formed a few years later anyway; often the defensible claim is that it formed sooner</td></tr>
+    <tr><td><b>Jobs</b></td><td>A firm grows from 20 workers to 100</td><td>Each worker's income gain over their next-best work</td><td>Hires pulled from other firms; jobs a competitor would have created</td></tr>
+    <tr><td><b>Productivity spillovers</b></td><td>Suppliers upgrade to meet the firm's standards; staff leave to start their own firms; customers pay less</td><td>Income gains to people outside the deal</td><td>Easy to assert and hard to measure; the evidence on spillovers is thin and mixed</td></tr>
+    <tr><td><b>Taxes</b></td><td>The firm becomes formal and starts paying tax</td><td>Only what the extra public spending achieves, and only on tax that would not otherwise be paid</td><td>Tax is a transfer from the firm to the state and creates no new value by itself. Counting it in full also counts the firm's income twice</td></tr>
+    <tr><td><b>Economy-wide growth</b></td><td>Many such firms raise a country's growth rate</td><td>Small income gains spread across very many people, which can add up to a lot</td><td>One investment's effect on national growth is tiny and almost impossible to evidence</td></tr>
+  </tbody></table></div>
+  <div class="cols" style="margin-top:18px">
+    <p style="margin:0"><b>Each additional effect is added to the total,</b> with its own probability, value and downsides. Broad effects can be worth far more than direct ones but rest on the weakest evidence, so Principle 3 applies with more force: a case study or expert judgement should move the estimate very little.</p>
+    <p style="margin:0"><b>Broad effects are easy to count twice</b> (Fix 5). A worker's raise can appear as a job, a productivity gain, tax paid and growth: count it once. Units differ too: the GitLab Foundation measures lifetime earnings, so jobs map directly onto it, while tax and growth must be translated into income for people.</p>
+  </div>
+  </details>
+</div></section>
+
+<section class="band alt" id="credit"><div class="wrap">
+  <h2>Fix 5: Give the credit to the capital that made the deal possible</h2>
+  <div class="cols">
+    <div>
+      <p>The concessional lender, the grant funder, the MFI's equity investors, a guarantor and later a refinancing lender can all claim the same borrower. Add the claims and each borrower is counted many times.</p>
+      <p><b>Count each borrower and dollar only once,</b> across direct lending, continuation and copies; a copy funded by another concessional lender sits on the same ledger with both subsidies.</p>
+      <p><b>The crediting rule follows from the definition of catalytic capital:</b> money that takes more risk or less return than the market would, so that a deal happens that otherwise would not (Tideline, 2019). That definition answers two questions: how much credit there is, and who gets it.</p>
+      <p><b>The share of value it can claim depends on the chance the deal needed it.</b> If the deal would have happened anyway, the catalytic money changed nothing, so the programme's value is multiplied by the chance the deal would not have happened without it. For this MFI, 70% (assumed). Evidence would be whether the MFI had commercial offers for the product, or other concessional lenders ready to step in. Each adjustment answers a different question, conditional on the one before, so none counts the same counterfactual twice: Fix 5 asks whether the product would have launched without the catalytic money; Fix 4 asks, given that it launches with this loan, how much more likely commercial lending becomes than if it had not; Principle 2 asks whether each borrower could have got similar credit elsewhere.</p>
+      <p><b>The credit goes to whoever carried the risk and the cost.</b> All of it goes to catalytic capital. Commercial money gets none, though it is essential: it earns a market return, so the deal costs it nothing. Several catalytic funders share by grant equivalent (Fix 1), so more risk and lost return earn a larger share. Here one funder provides the loan and the grant, so it takes it all.</p>
+      <div class="formula">Value per $ = programme value per $ of subsidy × chance the deal needed the catalytic funding</div>
+      <p class="note">Every catalytic funder gets the same value per dollar of its own subsidy: one number to set against the bar.</p>
+      <details class="more"><summary>Other ways to share credit, not used here</summary><p class="note"> Coefficient Giving's published default gives each funder credit in proportion to its share of the cost, and its guide lists investors among those funders; applied to a blended deal by amount invested, that would give most of the credit to investors who bear no cost, though the guide also allows a case-by-case judgement. Shapley values, used by some effective altruist researchers, split credit equally among the parties when every one is essential, commercial ones included; asking each funder separately what would happen without it gives claims summing to more than the whole. Development-finance statistics on mobilised private money also give extra credit to a fund's riskiest tranche.</p></details>
+    </div>
+    <div class="panel">
+      <h3>From programme value to the funder's credit</h3>
+      <div class="ctl"><label for="nd">Chance the product would not have launched without the catalytic funding</label><output id="ndO">70%</output><input type="range" autocomplete="off" id="nd" min="0" max="100" value="70"></div>
+      <div class="rows" id="crRows"></div>
+      <p class="note">Catalytic funder: the loan and the grant together. Commercial lenders, including those funding the copies in Fix 4, take no credit.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="result"><div class="wrap">
+  <h2>Putting it together: The loan against the bar</h2>
+  <div class="cols"><div>
+  <p id="resTxt">Borrowers the loan reaches are worth about 390 $CG per dollar of subsidy and market effects add about 640, so the programme is worth about 1,020; 38% of that rests on the trial evidence and targeting claim, the rest on market assumptions. With a 70% chance the product needed the funder (Fix 5), the funder is credited with about 720 $CG per $: below the bar of 1,000, and 3.2× GiveWell's benchmark. Clearing the bar would need a programme worth about 1,430, or a 98% chance that the product needed the funder. Sliders in Principles 2–4 and Fixes 1–5 feed this, except the Fix 3 toggle; switch to borrowers only to compare.</p>
+  <p class="note">Sliders in Principles 2–4 and Fixes 1–5 feed this result, except the Fix 3 toggle.</p>
+  </div>
+  <div class="sum" style="margin-top:0">
+    <div class="sum-h">$CG per dollar of subsidy</div>
+    <div class="sum-r"><span>Borrowers the loan reaches</span><b id="r1D">–</b></div>
+    <div class="sum-r"><span>+ Market effects (Fix 4)</span><b id="r1M">–</b></div>
+    <div class="sum-r"><span>= The programme</span><b id="r1P">–</b></div>
+    <div class="sum-r"><span>× chance the product needed the funder (Fix 5)</span><b id="r1N">–</b></div>
+    <div class="sum-r tot"><span>= Credited to the funder, against the bar of 1,000</span><b id="r1C">–</b></div>
+  </div></div>
+  <div class="gauge">
+    <div class="ghead">
+      <div><div style="font-size:14px;color:var(--mute)">Value per dollar of subsidy credited to the catalytic funder (Fix 5), in Coefficient Giving units</div><div class="big"><span id="bigV" aria-live="polite">–</span><small>$CG per $</small></div></div>
+      <div class="seg" role="group" aria-label="Scope of estimate"><button id="scDirect" aria-pressed="false">Borrowers only</button><button id="scMarket" aria-pressed="true">Including market effects</button><button id="reset">Reset Case 1</button></div>
+    </div>
+    <div class="fig" style="min-height:190px"><svg id="gsvg" role="img" aria-label="Log-scale gauge of value per dollar with the funder's bar at 1,000"></svg></div>
+  </div>
+  <div class="panel" style="margin-top:18px;max-width:78ch"><p style="margin:0"><b>Note: Where this model goes beyond Coefficient Giving's published approach.</b> Coefficient Giving has published its unit, formula and bar, how it treats households, time and speed-ups, and how it splits credit. It sets its bar per dollar spent and has not published how to cost a loan, count returning capital or credit market effects. The grant-equivalent cost, comparing value per dollar of subsidy with the bar, the treatment of recycling, net value near market terms (Fix 3), crediting catalytic capital, and claiming the impact of co-investors' money (Case 3) are this model's proposals for applying its framework.</p></div>
+</div></section>
+
+<section class="band alt" id="market-example"><div class="wrap">
+  <h2>Case 2: A capital market building fund</h2>
+  <p class="lede" style="max-width:68ch">In the MFI case, market effects added to the borrowers the loan reached. In this case, based on a real fund but with some details adjusted for simplicity, they are almost the whole case. The same steps follow: cost, value per firm, the fund's portfolio, the market path and credit.</p>
+  <p style="max-width:70ch"><b>What this case adds:</b> layered capital, where some investors take market terms and others carry the subsidy; credit shared among the catalytic layers; a market shift across a continent, where Case 1 had replication by a few lenders; currency risk; and an open-ended vehicle.</p>
+  <div class="case"><h3>The deal</h3><dl>
+    <dt>The vehicle</dt><dd>A $75M fund of funds in Ghana, in local currency, investing through growth-firm funds in about 250 businesses at about $300k each</dd>
+    <dt>Who puts in what</dt><dd>Local pension funds 70% ($52.5M) on market terms; donors 30% ($22.5M) in a junior class that takes losses first; a $2.5M market-building grant</dd>
+    <dt>The aim</dt><dd>Get pension funds investing in growth firms. Ghana's private pension schemes held 1.2% in alternatives (assets other than listed shares and bonds) at the end of 2025, against a 25% ceiling</dd>
+    <dt>Status</dt><dd>First close (enough commitments to start investing) in January 2026; no impact evaluation yet</dd></dl></div>
+
+  <h3 style="margin-top:34px">Step 1. Cost: The grant equivalent, about $15M</h3>
+  <p style="max-width:70ch;margin-top:0">$75M is deployed, but only the junior class and the grant carry a subsidy; the pension money is on market terms.</p>
+  <details class="more"><summary>How each layer is costed</summary>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0">The pension money carries no subsidy (Fix 1). The subsidy sits in the junior class, which takes a low return and the first losses, and in the grant.</p>
+      <p>The pension money is not free to the economy: Ghana's pension funds hold mostly government bonds, so it would mostly have bought those. This case values that use at nothing; at this size the effect on government borrowing costs is small but not zero.</p>
+      <p>Each layer is costed as in Fix 1, discounting at the funder's 6% plus the cedi's expected fall against the dollar: about 6% a year, the gap between the Bank of Ghana's 8% inflation target and 2% US inflation (assumed; the cedi has often fallen faster). Together about 12.4% a year. The junior class's risk is counted once, in its 25% expected loss, so the discount rate carries no risk premium. The fund is open-ended; this case costs one ten-year cycle. Later cycles would add portfolio value and cost but not a second market acceleration, so the ratio would fall (Fix 2); this case values one cycle.</p>
+      <p>Part of the junior class is reportedly in dollars (BCG, 2026). Treating it all as cedi overstates the cost: if half were in dollars, the junior class would cost about $9.35M, the total $11.85M, and every ratio for the fund about a quarter higher.</p>
+      <p>The $2.5M grant is assumed. The fund's report thanks several donors for design and launch grants, and its technical assistance facility is still raising money; none is counted. Each extra $1M of grant cuts every ratio for the fund by about 6%.</p>
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>Amount</th><th>Terms (assumed)</th><th>Grant equivalent</th></tr></thead><tbody>
+      <tr><td>Pension funds</td><td class="n">$52.5M</td><td>Market terms</td><td class="n">$0</td></tr>
+      <tr><td>Junior class</td><td class="n">$22.5M</td><td>4% a year paid out annually; 25% of capital expected lost; treated as repaid after 10 years</td><td class="n">$12.23M</td></tr>
+      <tr><td>Market-building grant</td><td class="n">$2.5M</td><td>Grant</td><td class="n">$2.5M</td></tr>
+      <tr><td><b>Total</b></td><td class="n"><b>$77.5M</b></td><td></td><td class="n"><b>$14.73M</b></td></tr>
+    </tbody></table></div>
+  </div>
+  </details>
+
+  <h3 style="margin-top:34px">Step 2. Value per additional firm</h3>
+  <p style="max-width:70ch;margin-top:0">Most of a firm's value comes from jobs that move workers out of informal work and raise their household's income.</p>
+  <details class="more"><summary>How the value per firm is built</summary>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0">Most value comes from jobs: a growth firm that hires someone out of informal work raises that household's income, valued against household income (Principle 1). The gain is cut for displacement, weak evidence (Principle 3) and the chance the fund falls short (Principle 4).</p>
+      <p class="note">Jobs and pay are calibrated to development-finance portfolio data (British International Investment, 2024) and formal-sector pay-premium studies cited by IFC; household size to urban households in Ghana's 2021 census. The adjustments are assumptions.</p>
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Step</th><th>Value</th><th>$CG per firm</th></tr></thead><tbody>
+      <tr><td>New jobs per firm of 100 workers: most grow 15%, 1 in 10 triple</td><td class="n">33.5</td><td></td></tr>
+      <tr><td>Pay gain per new job: formal growth-firm jobs pay about 55% more than the $1,800 the worker earned before</td><td class="n">$990/yr</td><td></td></tr>
+      <tr><td>Value per job: 3.3 people × 50,000 × ln(1 + $990 ÷ $3,600 household income, assuming the worker earns about half of it)</td><td class="n">40,100</td><td class="n">1.34M/yr</td></tr>
+      <tr><td>Plus owners' share of higher profits (assumed: half of profit reaches the owner), giving the total a year</td><td></td><td class="n">1.38M/yr</td></tr>
+      <tr><td>× 85% not displaced × 0.51 evidence weight (0.6 because there are targets but no evaluation, × 0.85 for generalising) × 60% chance the fund reaches scale (all assumed)</td><td class="n">× 0.26</td><td class="n">0.36M/yr</td></tr>
+      <tr><td>× 7 years, fading 5% a year (assumed: the longest follow-up of firm performance in comparable programmes)</td><td class="n">× 6.0</td><td class="n"><b>2.17M</b></td></tr>
+    </tbody></table></div>
+  </div>
+  </details>
+
+  <h3 style="margin-top:34px">Step 3. The fund's own portfolio</h3>
+  <p style="max-width:70ch;margin-top:0">250 firms, 75% of which would not otherwise have got this capital (assumed), give 187.5 additional firms. 187.5 × 2.165M ≈ 406M $CG, ÷ $14.73M of subsidy = <b>28 $CG per $</b>, about an eighth of GiveWell's benchmark. On its portfolio alone, the fund fails.</p>
+
+  <h3 style="margin-top:34px">Step 4. The market path: What it takes to reach 1,000</h3>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0">The case for the fund is that it shows pension trustees growth-firm funds can work, so much more pension money follows across Africa (Fix 4).</p>
+      <p><b>This is a different kind of market effect from the MFI's.</b> There, a few named lenders copy one product, and each can be counted. Here the aim is to move a commercial asset class across a continent. No single follower can be identified in advance, so the estimate rests on assumptions about how much the whole market speeds up and how large it becomes. Those assumptions drive the result, so they are shown as sliders and tested against the plausibility checks below. The market is valued by two routes:</p>
+      <p><b>Bringing the market forward.</b> Firms financed in the years gained benefit. Only those that could not have waited count (half), and half of those are additional once other investors are active.</p>
+      <p><b>Making the market more likely.</b> A higher chance the market takes off counts, weighted by the change in chance, for five years: Coefficient Giving's default speed-up (shorter in crowded areas, longer in neglected ones), since the market would probably have come eventually.</p>
+      <p><b>Base case.</b> $2bn of new commitments a year, arriving four years earlier, and five points more chance the market takes off: enough to clear the bar.</p>
+      <p>The two routes stand for different scenarios: in the first the market would have come anyway and the fund brings it forward; the second covers the added chance it takes off within the period at all. Strictly, both should come from one expected path of the market with and without the fund, discounted year by year; the split is a simplification and the routes overlap slightly, though the second is small.</p>
+      <div class="formula">Market value = years earlier × firms a year × 50% could not wait × 50% additional × 2.17M<br>+ change in chance × firms a year × 5 years × 50% additional × 2.17M</div>
+      <p class="note">Firms a year = new commitments ÷ $300k. Simplified: the market arrives at full size, with no S-shaped growth and no uncertainty discount (about 2% a year) for distant benefits. Both would lower the result, so read the base case as roughly at the bar. Crowding out and the harm from a visible failure are also left out, which flatters it further. With the result under 2% above the bar, any one of these could take it below. The case also assumes the growth funds the market finances are commercially viable on their own.</p>
+    </div>
+    <div class="panel">
+      <div class="seg" id="cgPre"><button type="button" data-p="2,4,5">Base case: $2bn, 4 years early</button><button type="button" data-p="3,2,5">Alternative: $3bn, 2 years early</button></div>
+      <div class="ctl"><label for="cgM">Mature market: new pension commitments to growth funds a year, Africa outside South Africa</label><output id="cgMO"></output><input type="range" autocomplete="off" id="cgM" min="0.5" max="5" step="0.5" value="2"></div>
+      <div class="ctl"><label for="cgY">Years earlier the market arrives because of the fund</label><output id="cgYO"></output><input type="range" autocomplete="off" id="cgY" min="0" max="8" step="0.5" value="4"></div>
+      <div class="ctl"><label for="cgP">Added chance the market takes off at all, in percentage points</label><output id="cgPO"></output><input type="range" autocomplete="off" id="cgP" min="0" max="20" step="1" value="5"></div>
+      <div class="cgbar" id="cgBar" aria-label="Value per dollar credited to the catalytic layers, by source, against the bar"></div>
+      <div class="legend" style="margin-top:6px"><span><i style="background:var(--ink)"></i>Fund's own portfolio</span><span><i style="background:var(--acc)"></i>Market arrives earlier</span><span><i style="background:var(--pale)"></i>Market more likely</span></div>
+      <div class="sum">
+        <div class="sum-h">$CG per dollar of subsidy</div>
+        <div class="sum-r"><span>Fund's own portfolio</span><b id="cgD">28</b></div>
+        <div class="sum-r"><span>+ Market arrives earlier</span><b id="cgA">–</b></div>
+        <div class="sum-r"><span>+ Market more likely</span><b id="cgT">–</b></div>
+        <div class="sum-r"><span>= The fund as a whole</span><b id="cgS">–</b></div>
+        <div class="sum-r"><span>× chance the catalytic layers were needed (Step 5)</span><b>90%</b></div>
+        <div class="sum-r tot"><span>= Credit to the catalytic layers, against the bar of 1,000</span><b id="cgC" aria-live="polite">–</b></div>
+      </div>
+      <p class="note" id="cgNeed"></p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">Step 5. Credit goes to the catalytic layers</h3>
+  <p style="max-width:70ch;margin-top:0">Following Fix 5, the junior class and the grant carry all the risk and subsidy, so they take all the credit; the pension funds earn a market return and take none. By grant equivalent, the junior class, 29% of the money, takes 83% of the credit, and the grant 17%.</p>
+  <p style="max-width:70ch">Their claim depends on the chance the fund needed them. Its own report says the fund would not have been possible without its donors, and that their anchor commitments were critical to first close; Ghana's pension funds had never before invested in private equity or debt funds. This case uses 90%, an assumption resting on the sponsor's own account, which has not been independently tested. Credited to the catalytic layers, the fund is worth <b id="cgF">–</b> $CG per $. <span id="cgFN"></span></p>
+
+  <div class="cols" style="margin-top:28px">
+    <div class="panel">
+      <h3>Is a $2bn market plausible?</h3>
+      <p style="margin-top:0">Pension and insurance assets in Africa outside South Africa are about $240bn (BCG, 2026); at 8% growth, about $700bn by 2040. A 5% allocation to private equity and venture capital, as Ghana's industry compact calls for, is about $35bn. Recommitted every seven to ten years, that is $3.5–5bn a year, about half to growth-firm funds: <b>$1.8–2.5bn a year</b>.</p>
+      <p style="margin-bottom:0">So the market exists if the compact's target spreads across major markets. The difficulty is showing that the fund brought the market forward by several years.</p>
+    </div>
+    <div class="panel">
+      <h3>What would show it is happening</h3>
+      <p style="margin-top:0">The market path can't be observed before the decision, so name the signs that would tell the paths apart, and drop the claim if they don't appear:</p>
+      <p style="margin-bottom:0">Pension regulators' reported allocations to alternatives; managers raising follow-on funds without first-loss support; comparable vehicles elsewhere that cite the fund; trustees' recorded reasons for their allocation decisions.</p>
+    </div>
+  </div>
+  <p class="note">The fund's structure and status come from public announcements and its own report; the junior class's currency and African pension assets from BCG (2026); Ghana's pension figures from the regulator's 2025 report. Impact inputs are illustrative: the fund has no impact evaluation.</p>
+</div></section>
+
+<section class="band" id="se-fund"><div class="wrap">
+  <h2>Case 3: An opportunistic social enterprise fund</h2>
+  <p class="lede" style="max-width:68ch">This fund backs pioneers in whichever sector they appear. It raises problems the first two cases don't. Its deals aren't chosen yet, its outcomes come in different units, and its companies' customers pay for what they get. In livelihoods and energy, where grants have found little that clears the bar, its case rests on leverage and market building. The fund is illustrative, and its numbers are assumptions, flagged throughout.</p>
+  <div class="case"><h3>The deal</h3><dl>
+    <dt>The vehicle</dt><dd>A $30M ten-year fund making equity and quasi-equity (loans that share in the company's success) investments of about $2M in roughly 15 social enterprises in livelihoods, health and energy access</dd>
+    <dt>Strategy</dt><dd>Opportunistic: backs pioneers, the first companies to prove a commercial model in their market, in whichever sector they appear</dd>
+    <dt>Who puts in what</dt><dd>Impact investors and foundations, all on the same terms; the funder commits $10M</dd>
+    <dt>Terms</dt><dd>Targets about 8% a year after fees, against about 15–20% for commercial funds in the same markets (assumed). Across all outcomes, failures included, investors expect about 1.2× their money back in year 8, about 2% a year (assumed). About 80% of commitments reach companies after fees</dd>
+    <dt>Status</dt><dd>No deals chosen yet, but a strong documented pipeline</dd></dl></div>
+
+  <h3 style="margin-top:34px">What this case adds</h3>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0"><b>The deals have not yet been chosen.</b> The funder commits before the deals exist, so it values a pipeline: an expected value over the kinds of deal the fund is likely to make, in a mix that is itself uncertain. The manager's claim to pick well is a targeting claim (Principle 3), shrunk toward typical deals.</p>
+      <p><b>Several distinct outcomes must be translated into a common unit.</b> Income gains convert through the log formula (Principle 1), health gains through healthy years at about 100,000 $CG each (a child life-year saved counts as one healthy year). A solar system can both save money and cut smoke: those are distinct effects and both can count, as long as their valuations do not overlap.</p>
+      <p><b>Customers pay for the products.</b> The benefit is what the product is worth to the customer minus its price, compared with what they used before. Revenue from sales is not a measure of impact.</p>
+      <p><b>There are two separate counterfactual questions.</b> Would the company have raised similar money anyway (capital additionality)? Would its customers have got something similar anyway (Principle 2)?</p>
+    </div>
+    <div>
+      <p style="margin-top:0"><b>Equity returns are concentrated in a few companies.</b> A few companies drive most of the returns, and often most of the impact. The cost is the grant equivalent of the expected return over all outcomes, and the sector figures below are averages that include the failures (Principle 4).</p>
+      <p><b>Impact after the fund exits.</b> Impact after the fund sells counts only if the company keeps its mission and the fund's money still matters (Step 3).</p>
+      <p><b>The strength of evidence differs by sector.</b> Each sector gets its own discount. In trials, solar lighting cut kerosene spending but showed little wider effect; grid connection in Kenya showed small medium-run effects; studies of contract farming are mostly non-experimental.</p>
+      <p><b>Leverage and market building.</b> In sectors where grants have found little that clears the bar, these are the fund's only route to it (Step 2).</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">Step 1. Direct value per dollar of company capital, by sector</h3>
+  <p style="max-width:70ch;margin-top:0">Each sector is a typical deal, built from parts that can be checked (Principle 3) and converted to $CG. Reach is per dollar of the company's total capital, equity and debt together, so the leverage in Step 2 counts co-investment and debt once.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Sector</th><th>Typical deal</th><th>Reached per $1M of company capital</th><th>Gain each</th><th>$CG each a year</th><th>Years</th><th>Would not get it otherwise</th><th>Evidence</th><th class="n">$CG per $ of capital</th><th>GiveWell benchmarks for the sector, $CG per $</th></tr></thead><tbody>
+    <tr><td><b>Livelihoods</b></td><td>An agri-processor buying from smallholders</td><td>5,000 farming households</td><td>$100 a year on $1,200 income, five people</td><td>20,000</td><td>5</td><td>40%</td><td>0.5</td><td class="n">100</td><td>670–890: cash transfers (GiveDirectly), 3–4× GiveWell's benchmark</td></tr>
+    <tr><td><b>Energy access</b></td><td>A pay-as-you-go solar company</td><td>8,000 households</td><td>$40 a year saved on $1,500 income, after paying for the system</td><td>6,600</td><td>4</td><td>40%</td><td>0.6</td><td class="n">51</td><td>No current estimate. About 1,330 for clean cookstoves: a very rough 2023 GiveWell guess; it has no formal model</td></tr>
+    <tr><td><b>Health</b></td><td>A company selling proven health products door to door through local agents</td><td>14,700 child life-years saved, at the trial's $68 each</td><td>One healthy year</td><td>100,000</td><td>1</td><td>50%</td><td>0.3</td><td class="n">221</td><td>1,780–3,550: GiveWell's 2025 threshold (8×) and all-grant average (16×); its 2026 bar is 6×, about 1,330</td></tr>
+  </tbody></table></div>
+  <details class="more"><summary>How each sector's value is built</summary>
+  <p class="note">All values are assumptions, averaged over companies that succeed and fail. The evidence column discounts for how well each sector's evidence applies (Principle 3). The energy gain counts savings only: trials of solar lighting found little measurable health effect, so none is added, though a stronger health effect could count alongside the savings. Health is built from a randomized trial of a Living Goods and BRAC programme in Uganda, where door-to-door health promoters cut under-five mortality by 27% at about $68 per life-year saved (Nyqvist et al., 2019). The deal treats each dollar of company capital like a dollar of that programme's cost (assumed). That is the largest structural assumption in the case: company capital pays for inventory, agents and growth while customers pay for products, so a real estimate needs an operating model linking capital to revenue, customer payments, recurring delivery costs and outcomes. The deal then halves the value because a commercial version reaches fewer of the poorest (a reach adjustment, not a counterfactual: the trial already compared against a control group), and applies 0.3 for evidence: one trial, an effect that depended on nearby clinics, and a commercial company may drift toward more profitable products.</p>
+  </details>
+  <h3 style="margin-top:30px">Against the best grants: What the research says</h3>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0"><b>Health.</b> The strongest benchmarks are grant-funded: malaria chemoprevention, bed nets and vaccination incentives. GiveWell generally funded programmes it estimated at 8× its benchmark or more in 2025, and the average across all its 2025 grants, mostly health, was about 16×: roughly 1,780 to 3,550 $CG per $. Its bar is now 6×, about 1,330. The closest model with a commercial element has trial evidence too: at the trial's cost, the Uganda programme above works out at about 1,470 $CG per $ of programme cost, before any discount. GiveWell's own 2014 estimate for Living Goods was far less favourable, about $11,000 per life saved, and it never made the charity a top charity, one reason the evidence weight here is 0.3.</p>
+      <p><b>Livelihoods.</b> GiveWell estimates cash transfers at 3 to 4× its benchmark, about 670–890 $CG per $, below its 6× bar for livelihoods programmes. GiveWell removed GiveDirectly from its top charities in 2022 and now funds it mainly to test variations that might clear that bar (about $4.6M of pilots in November 2025). Graduation programmes (an asset, training and support for the poorest households) beat their costs in five of six countries in a large trial and are being assessed, but have no current GiveWell multiple.</p>
+    </div>
+    <div>
+      <p style="margin-top:0"><b>Energy access.</b> There is no current EA estimate near the bar. GiveWell's 2019 review found the health evidence for clean cookstoves too weak to model; in 2023 it guessed, very roughly, 6× (about 1,330 $CG per $). It has no current model. In a Kenyan trial of grid connections, the value households placed on power fell short of its cost, with no clear medium-run effects; households' willingness to pay for off-grid solar is also below its cost.</p>
+      <p class="note">Converted at Coefficient Giving's 222 $CG per GiveWell unit. That is a rate for GiveWell's whole portfolio, which is mostly health; because Coefficient Giving weights health about 25% more than GiveWell does, income-only figures convert at roughly 186 and health at roughly 233 (derived from its published weights). These are grants, measured per dollar given; the fund's figures are per dollar of company capital, before leverage, cost and credit.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">Step 2. How a social enterprise fund can beat grants in sectors without evidence of strong cost-effective grant interventions</h3>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0">GiveWell has found few grants in livelihoods or energy access that clear its bar: cash transfers fall short, graduation programmes are still being assessed, and it has no current model for cookstoves. A fund cannot do more good per dollar invested than the companies it backs, so if they do less per dollar than a grant, so does the fund. What can differ is how much each dollar of subsidy achieves. Two routes can close the gap:</p>
+      <p><b>1. Leverage.</b> Investors give up only part of each dollar (the grant equivalent), and a pioneer's equity round brings in co-investors and debt. If the round needed the fund, the fund can claim the impact of all the capital it brought in, so a small subsidy moves many dollars into companies. This is this model's proposal, extending Fix 5, and it assumes the co-investors are commercial: they earn a market return and take no credit. Coefficient Giving's default would split credit by share of the money, and GiveWell would count co-investors' money at what it would otherwise have achieved. Concessional co-investors, or grant-funded market builders such as programmes that tested a sector's products first, would share the credit by Fix 5, which lowers the fund's share. Leverage bought with near-market terms is cheap but less likely to be additional (Fix 3).</p>
+      <p><b>2. Market building.</b> Even a successful grant-funded programme rarely attracts commercial capital on its own. A profitable pioneer shows investors a model that pays, and others follow: the case made for pay-as-you-go solar, which grew from a few pioneers into a sector that attracts commercial capital. The follow-on is valued as in Fix 4 and Case 2: capital that arrives sooner, weighted by the chance the pioneer succeeds and is copied, counting only what could not have waited and is additional. The sector might have grown anyway, so only the speed-up counts. Pioneers rarely build a market alone; most sectors that grew this way also had grant-funded and public support, which shares the credit.</p>
+      <p>Without one or both, an impact investment in these sectors cannot beat a grant. With both, it can, but the case then rests on assumptions about leverage and markets that trials have not tested, and on followers being commercially viable: that their prices, customer acquisition costs, credit losses, delivery and financing costs let them keep going without subsidy while still delivering the gains claimed. This is the walk-away test (before Fix 1). The model assumes it passes rather than calculating it, so the estimate should be adjusted heavily toward typical results (Principle 3), and the signs that would show the market moving (Case 2) need watching.</p>
+    </div>
+    <div class="panel">
+      <h3>Why not invest only in health?</h3>
+      <p style="margin-top:0">Health has the highest-value grants, but they are mostly public-health programmes, such as malaria chemoprevention and bed nets, with no commercial model to invest in.</p>
+      <p>More importantly, the investment case rests on market building, and market building comes from pioneers. Pioneers and deals as good as the typical one are rare in any one sector. The calculator assumes each sector can supply them for at most about a third of the fund; beyond that, the fund backs followers worth half as much, with no market effect. A fund limited to health would fill most of its portfolio that way. Health markets also draw less follow-on capital, because governments and NGOs provide much of the care and products and clinics are tightly regulated.</p>
+      <p style="margin-bottom:0">So the mix wins in the calculator because of that assumed limit on deal flow. Without it, a health-heavy fund would score higher on these typical-deal numbers, and the health row rests on one nonprofit trial. Both the limit and the health follow-on are assumptions without research behind them.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:34px">Step 3. The fund as a whole</h3>
+  <div class="cols">
+    <div>
+      <p style="margin-top:0"><b>Mix and manager's edge.</b> The sector weights are a guess about an opportunistic pipeline, rescaled to sum to 100%. Each sector supplies typical deals and pioneers for at most about a third of the fund; beyond that, deals are followers at half value with no market effect (both assumed, Step 2). The manager claims it picks deals, and pioneers, twice as good as typical ones; like the MFI's targeting claim, that moves the estimate only as far as its evidence.</p>
+      <p><b>Leverage.</b> Each fund dollar brings other capital into its companies. The fund claims it all only as far as the round needed the fund: did it lead, take the first risk or set the terms? Co-investors are assumed commercial (Step 2).</p>
+      <p><b>Market building.</b> Each dollar in a pioneer is weighted by the chance the pioneer succeeds and is copied, and by the follow-on capital it brings into the sector sooner. Later companies do 70% as much per dollar, and a quarter of the follow-on counts: half could not have waited, and half of that is additional (as in Case 2). Health pioneers draw less (Step 2).</p>
+      <p><b>After the exit.</b> Direct impact after the sale is credited for a few years at half weight, if the buyer keeps the mission.</p>
+      <p><b>Cost and credit.</b> All investors are on the same terms, so the cost is the grant equivalent of the expected return (Fix 1): with a 1.2× expected multiple in year 8 and the funder's 6%, about a quarter of each dollar. The 1.2× is the expected result over all outcomes, failures included, not the 8% target, which would give about 1.85× and a negative cost. The result is very sensitive to it, and capital called over several years would lower the cost further. All investors are catalytic and share the credit by grant equivalent (Fix 5); the fund-level question is the chance it would have closed without them.</p>
+      <p>The ladder beside the sliders shows how each step builds the result. Dividing by the subsidy, about a quarter of each dollar, is one of the largest steps: cheap terms do as much as leverage.</p>
+      <details class="more"><summary>The formula</summary><div class="formula">Value per $ of subsidy = sum over sectors of (share × $CG per $ of capital × (direct, with after-exit credit + market building by pioneers, within each sector's deal-flow limit)) × manager's edge × (1 + capital brought in) × chance the round needed the fund × 80% invested × chance the fund needed its investors ÷ grant equivalent per $ committed</div></details>
+      <p class="note">Defaults assume a fund that backs pioneers and has significant market effects. Every value is an assumption, including the lower follow-on for health pioneers ($5 per dollar, against $20 in the other sectors) and the deal-flow limit. The model uses expected values only: it does not simulate the spread of outcomes, failures that move together, uncertain exit timing, or how financial and impact results go together.</p>
+    </div>
+    <div class="panel">
+      <div class="sum" style="margin-top:0">
+        <div class="sum-h">$CG per dollar of subsidy, credited to the investors</div>
+        <div class="sum-r"><span>Typical deal at this mix, per $ of company capital</span><b id="seW0">–</b></div>
+        <div class="sum-r"><span>× manager's edge and after-exit credit</span><b id="seW1">–</b></div>
+        <div class="sum-r"><span>× capital moved per $ committed, and the chances it was needed</span><b id="seW2">–</b></div>
+        <div class="sum-r"><span>÷ subsidy per $ committed (<span id="seGp">–</span>) = direct impact</span><b id="seD">–</b></div>
+        <div class="sum-r"><span>+ Market building by pioneers</span><b id="seMk">–</b></div>
+        <div class="sum-r tot"><span>= The fund, against the bar of 1,000</span><b id="seV" aria-live="polite">–</b></div>
+        <div class="sum-r"><span>Funder's cost: grant equivalent of its $10M</span><b id="seG">–</b></div>
+      </div>
+      <p class="note" id="seRes"></p>
+      <div class="sum-h" style="margin-top:14px">Deals</div>
+      <div class="ctl"><label for="seL">Livelihoods, relative weight</label><output id="seLO"></output><input type="range" autocomplete="off" id="seL" min="0" max="100" value="33"></div>
+      <div class="ctl"><label for="seE">Energy access, relative weight</label><output id="seEO"></output><input type="range" autocomplete="off" id="seE" min="0" max="100" value="33"></div>
+      <div class="ctl"><label for="seH">Health, relative weight</label><output id="seHO"></output><input type="range" autocomplete="off" id="seH" min="0" max="100" value="33"></div>
+      <div class="sum-h" style="margin-top:14px">Leverage</div>
+      <div class="ctl"><label for="seCo">Commercial capital each invested dollar brings into its companies (co-investors and debt)</label><output id="seCoO"></output><input type="range" autocomplete="off" id="seCo" min="0" max="5" step="0.5" value="2"></div>
+      <div class="ctl"><label for="seC">Chance each round, with its co-investment, needed the fund</label><output id="seCO"></output><input type="range" autocomplete="off" id="seC" min="10" max="100" value="74"></div>
+      <div class="sum-h" style="margin-top:14px">Market building</div>
+      <div class="ctl"><label for="seP">Chance a pioneer succeeds and is copied</label><output id="sePO"></output><input type="range" autocomplete="off" id="seP" min="0" max="100" value="30"></div>
+      <div class="ctl"><label for="sePi">Share of deals that are pioneers</label><output id="sePiO"></output><input type="range" autocomplete="off" id="sePi" min="0" max="100" value="80"></div>
+      <div class="ctl"><label for="seF">Follow-on capital a successful livelihoods or energy pioneer brings into its sector sooner, per dollar of its capital</label><output id="seFO"></output><input type="range" autocomplete="off" id="seF" min="0" max="50" value="20"></div>
+      <div class="sum-h" style="margin-top:14px">Terms</div>
+      <div class="ctl"><label for="seM">Expected multiple returned to investors, after fees</label><output id="seMO"></output><input type="range" autocomplete="off" id="seM" min="0.5" max="2" step="0.05" value="1.2"></div>
+      <details class="more"><summary>More assumptions</summary>
+      <div class="ctl"><label for="seS">Weight on the manager's claimed 2× edge</label><output id="seSO"></output><input type="range" autocomplete="off" id="seS" min="0" max="100" value="25"></div>
+      <div class="ctl"><label for="seX">Years of direct impact credited after exit, at half weight</label><output id="seXO"></output><input type="range" autocomplete="off" id="seX" min="0" max="10" value="2"></div>
+      <div class="ctl"><label for="seFh">The same for a successful health pioneer</label><output id="seFhO"></output><input type="range" autocomplete="off" id="seFh" min="0" max="50" value="5"></div>
+      <div class="ctl"><label for="seN">Chance the fund needed its catalytic investors</label><output id="seNO"></output><input type="range" autocomplete="off" id="seN" min="10" max="100" value="60"></div>
+      </details>
+      <div class="seg" style="margin-top:12px"><button type="button" id="seReset">Reset Case 3</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="checklist"><div class="wrap">
+  <h2>Common issues and where they fit in the framework</h2>
+  <p>Issues often raised as gaps mostly fit one of the slots in the three cases. The usual problem is counting them on one side and forgetting the other.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Issue</th><th>Where it belongs</th><th>What usually goes wrong</th></tr></thead><tbody>
+    <tr><td>Currency risk</td><td>Cost, if the funder lends in local currency (devaluation raises the grant equivalent); benefit, if it lends in dollars (the MFI and its borrowers bear the losses)</td><td>Dollar loans look cheap because the risk moved to the MFI and its borrowers, and nobody deducts it from their gains</td></tr>
+    <tr><td>Will the change last when support ends?</td><td>The walk-away test, before the numbers; it shapes Fix 2's cycles, Fix 4's commercial stream and Fix 5's chance the deal needed the money</td><td>A bridge to nowhere (temporary support for a permanent gap) or a windfall (paying for what the market would have done anyway)</td></tr>
+    <tr><td>Guarantees and first-loss cover</td><td>Cost: expected payouts, plus the cost of holding capital against them and of arranging the deal (Fix 1)</td><td>Costing them at face value, which makes them look expensive, or at zero until called, which makes them look free</td></tr>
+    <tr><td>Credit risk</td><td>Cost: expected losses in the grant equivalent, discounted at a rate whose risks are stated</td><td>Deducting expected losses and also discounting at a rate that prices the same default risk. Expected loss and a premium for risk that cannot be diversified away are different things; the funder's rate here is its time value of money and prices no default risk</td></tr>
+    <tr><td>Intermediary margins</td><td>Cost and benefit: how much subsidy reaches borrowers as lower rates</td><td>The subsidy stops at the MFI as margin</td></tr>
+    <tr><td>Bundled technical assistance</td><td>Cost: a grant like any other</td><td>Left in overhead</td></tr>
+    <tr><td>Two levels of counterfactual</td><td>Counterfactual: funder to MFI (additionality) and MFI to borrower</td><td>Only one level is checked</td></tr>
+    <tr><td>Investor versus company impact</td><td>Counterfactual: did the money change what the MFI does?</td><td>Crediting a good MFI's results to whoever holds its debt</td></tr>
+    <tr><td>Selection</td><td>Counterfactual: lenders pick borrowers likely to succeed</td><td>Before-and-after outcomes read as impact</td></tr>
+    <tr><td>Fat tails</td><td>Probability: expected value over the whole distribution</td><td>Judging by the typical case or the success stories; with fat tails a few outcomes drive the average. Expected values over the whole distribution are a start; a fuller model would also simulate correlated failures, exit timing and the link between financial and impact results</td></tr>
+    <tr><td>Exit and mission drift</td><td>Market effects: benefit per borrower on commercial terms; after an equity exit, impact credited only while the mission lasts (Case 3)</td><td>Assuming continuation serves the same people</td></tr>
+    <tr><td>Who gains</td><td>Valuation: weight by the income of whoever receives it</td><td>MFI profit counted as borrowers' gain</td></tr>
+    <tr><td>Deals not yet chosen</td><td>Probability: expected value over the likely mix of deals, with the manager's edge shrunk</td><td>Valuing the fund by its best case study</td></tr>
+    <tr><td>Outcomes in different units</td><td>Valuation: convert each to the funder's unit, counting each distinct welfare effect once and checking that valuations do not overlap</td><td>Adding health and income figures as if they were alike, or counting one gain twice</td></tr>
+    <tr><td>Customers who pay</td><td>Benefit: value to the customer minus the price, against what they used before</td><td>Counting sales as impact</td></tr>
+    <tr><td>Development-bank headroom</td><td>Cost, in the scarce unit</td><td>Measured per dollar when risk capacity binds</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<footer class="band" id="sources"><div class="wrap">
+  <p><b>Sources.</b> Coefficient Giving's bar and conversion, and GiveWell's and the GitLab Foundation's methods, were checked against their public pages on 2026-12-10.</p>
+  <ul>
+    <li><a href="https://coefficientgiving.org/research/cost-effectiveness/">Coefficient Giving, Cost-Effectiveness (how it measures impact)</a></li>
+    <li><a href="https://coefficientgiving.org/research/increasing-our-2026-allocation-to-givewells-recommendations-to-1-billion/">Coefficient Giving (July 2026), "Increasing Our 2026 Allocation to GiveWell's Recommendations to $1 Billion": the 1,000 bar and the conversion to GiveWell's units</a></li>
+    <li><a href="https://coefficientgiving.org/research/guide-to-back-of-the-envelope-calculations-for-global-health-and-wellbeing/">Coefficient Giving, guide to back-of-the-envelope calculations</a></li>
+    <li><a href="https://www.givewell.org/how-we-work/our-criteria/cost-effectiveness/cost-effectiveness-models">GiveWell, cost-effectiveness models</a></li>
+    <li><a href="https://gitlabfoundation.notion.site/Mission-Vision-North-Star-e931050afdcb4a10b4c8549d82e174d6">GitLab Foundation, North Star</a></li>
+    <li><a href="https://www.aeaweb.org/articles?id=10.1257/app.20170299">Meager (2019), "Understanding the Average Impact of Microcredit Expansions", <i>AEJ: Applied</i> 11(1)</a>; Banerjee, Karlan and Zinman (2015), "Six Randomized Evaluations of Microcredit", <i>AEJ: Applied</i> 7(1)</li>
+    <li><a href="https://eprints.lse.ac.uk/115559/">Meager (2022), "Aggregating Distributional Treatment Effects", <i>American Economic Review</i> 112(6)</a></li>
+    <li><a href="https://www.nber.org/papers/w26346">Banerjee, Breza, Duflo and Kinnan, "Can Microfinance Unlock a Poverty Trap for Some Entrepreneurs?", NBER Working Paper 26346</a></li>
+    <li><a href="https://www.aeaweb.org/doi/10.1257/aer.20200751">Hussam, Rigol and Roth (2022), "Targeting High Ability Entrepreneurs Using Community Information", <i>American Economic Review</i> 112(3)</a></li>
+    <li><a href="https://www.nber.org/papers/w29311">Bryan, Karlan and Osman (2024), "Big Loans to Small Businesses", <i>American Economic Review</i> 114(9)</a></li>
+    <li><a href="https://blog.givewell.org/2011/08/18/why-we-cant-take-expected-value-estimates-literally-even-when-theyre-unbiased/">Karnofsky (2011), "Why we can't take expected value estimates literally", GiveWell blog</a></li>
+    <li><a href="https://npra-live.s3.amazonaws.com/public/documents/NPRA_AR_25.pdf">National Pensions Regulatory Authority (Ghana), 2025 annual report</a></li>
+    <li><a href="https://www.bog.gov.gh/wp-content/uploads/2026/10/Monetary-Policy-Report-September-2026.pdf">Bank of Ghana, Monetary Policy Report, September 2026: medium-term inflation target of 8 ± 2%</a></li>
+    <li><a href="https://assets.bii.co.uk/wp-content/uploads/2024/09/26144113/Investing-for-Impact-in-African-PE.pdf">British International Investment (2024), Investing for Impact in African Private Equity</a></li>
+    <li><a href="https://www.macfound.org/press/article/catalytic-capital-consortium-faqs">MacArthur Foundation, Catalytic Capital Consortium FAQs (Tideline's 2019 definition of catalytic capital)</a></li>
+    <li>Grimm, Munyehirwe, Peters and Sievert (2017), "A First Step up the Energy Ladder? Low Cost Solar Kits and Household's Welfare in Rural Rwanda", <i>World Bank Economic Review</i></li>
+    <li>Aklin, Bayer, Harish and Urpelainen (2017), "Does basic energy access generate socioeconomic benefits? A field experiment with off-grid solar power in India", <i>Science Advances</i></li>
+    <li><a href="https://epic.uchicago.edu/research/experimental-evidence-on-the-economics-of-rural-electrification/">Lee, Miguel and Wolfram (2020), "Experimental Evidence on the Economics of Rural Electrification", <i>Journal of Political Economy</i> 128(4)</a></li>
+    <li><a href="https://blog.givewell.org/2024/11/12/re-evaluating-the-impact-of-unconditional-cash-transfers/">GiveWell (2024), "Re-evaluating the Impact of Unconditional Cash Transfers": cash at 3–4× its benchmark</a></li>
+    <li><a href="https://blog.givewell.org/2026/02/26/givewells-2025-grantmaking-record-grants-expanded-reach-crisis-response/">GiveWell (2026), "GiveWell's 2025 Grantmaking": 8× threshold, 16× average</a></li>
+    <li><a href="https://economics.mit.edu/sites/default/files/2022-08/science.1260799.pdf">Banerjee et al. (2015), "A multifaceted program causes lasting progress for the very poor: Evidence from six countries", <i>Science</i> 348(6236)</a></li>
+    <li><a href="https://www.givewell.org/sources/blog-post/giving-recommendations-2023">GiveWell, footnotes to its 2023 recommendations: clean cookstoves "very roughly 6x cash"</a>; <a href="https://www.givewell.org/international/technical/programs/clean-cookstoves">GiveWell (2019), Clean Cookstoves: not modelled, as the health evidence is not yet strong enough</a></li>
+    <li><a href="https://www.givewell.org/research/grants/GiveDirectly-Pilots-of-Cash-Transfer-Program-Variations-November-2025">GiveWell (November 2025), GiveDirectly: pilots of cash transfer program variations, about $4.6M, against a 6× livelihoods bar</a></li>
+    <li><a href="https://www.givewell.org/charities/living-goods/October-2014-interim-review">GiveWell (2014), Living Goods interim review: about $11,000 per life saved</a></li>
+    <li><a href="https://coefficientgiving.org/research/allocating-175m-to-givewells-recommendations-for-2026/">Coefficient Giving (December 2025), "Allocating $175M to GiveWell's Recommendations for 2026": health weighted about 25% more than in GiveWell's units</a></li>
+    <li><a href="https://gitlabfoundation.notion.site/north-star-roi-methodology-2026">GitLab Foundation, North Star ROI methodology (3% discount rate)</a></li>
+    <li>Agarwal et al. (2023), on unbanked microloan borrowers building credit histories and moving to bank credit in Rwanda</li>
+    <li>BCG (2026), on African pension assets and currency exposure in blended growth-capital funds</li>
+    <li>Bellemare (2012), "As You Sow, So Shall You Reap: The Welfare Impacts of Contract Farming", <i>World Development</i></li>
+    <li><a href="https://impactfinancingframework.org/">Isaacs (2026), <i>The Impact Financing Framework</i>, version 2.0 (draft): expected cost of contingent instruments and the walk-away test</a></li>
+    <li><a href="https://www.aeaweb.org/doi/10.1257/app.20170201">Björkman Nyqvist, Guariso, Svensson and Yanagizawa-Drott (2019), "Reducing Child Mortality in the Last Mile: Experimental Evidence on Community Health Promoters in Uganda", <i>AEJ: Applied</i> 11(3)</a></li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const A=5,T=3,MKT=.12,TA=.3,HH=5,HHI=3000,YRS=3,NB=10000,AFTER=.67,CB=10000,PEER=5000,NPEER=2,GW=222;
+const vpb=s=>50000*HH*Math.log(1+s.gain/HHI)*YRS;
+const PRIOR=400,LAD=[['Trial of this product here',.8],['Trials of similar programmes',.5],['Comparison-group study',.3],['Before-and-after data',.1],['Case study or expert view',.05]];
+const D={gain:400,claim:1000,lad:3,inc:17,addl:60,disp:20,ps:85,val:70,ir:40,el:3,rr:60,cy:1,fd:15,sub:'k',cp:true,p0:30,p1:50,cyr:8,ci:70,ca:50,pdp:10,nd:70,mkt:true};
+let S=Object.assign({},D);
+const ann=(r,n)=>r===0?n:(1-(1+r)**(-n))/r;
+const geL=(i,el,r)=>A*(1-i*ann(r,T)-(1-el)/(1+r)**T);
+const P=s=>({i:s.ir/1000,el:s.el/100,r:s.rr/1000,a:s.addl/100,d:s.disp/100,pv:s.ps/100*s.val/100,v:s.val/100});
+function cycles(s){const p=P(s),out=[];for(let k=1;k<=s.cy;k++){const sub=s.sub==='k'||k===1;out.push({k,ge:sub?geL(p.i,p.el,p.r)/(1+p.r)**(T*(k-1)):0,add:NB*p.a*(1-s.fd/100)**(k-1)*(sub?1:AFTER)})}return out}
+function calc(s){const p=P(s),cs=cycles(s),cost=TA+cs.reduce((t,c)=>t+c.ge,0),add=cs.reduce((t,c)=>t+c.add,0);
+  const dir=add*(1-p.d)*vpb(s)*p.pv;
+  const unit=s.cyr*s.ca/100*(1-p.d)*s.ci/100*vpb(s)*p.v;
+  const cont=dPf(s)/100*CB*unit,peer=s.pdp/100*NPEER*PEER*unit;
+  return {cost,add,dir,cont,peer,mkt:cont+peer,unit,cs}}
+const dPf=s=>Math.max(0,s.p1-s.p0);
+const ratio=(b,c)=>c>0.005?b/(c*1e6):NaN;
+const f0=v=>!isFinite(v)?'n/a':v>=100?Math.round(v).toLocaleString('en-US'):v>=10?Math.round(v).toString():v.toFixed(1);
+const fm=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2)+'M';
+const big=v=>v>=1e6?Math.round(v/1e6)+'M':Math.round(v).toLocaleString('en-US');
+const incVal=p=>{const v=200*Math.pow(250,p/100);return v<1000?Math.round(v/50)*50:Math.round(v/100)*100};
+const C0=calc(D),R0d=ratio(C0.dir,C0.cost)*D.nd/100,R0t=ratio(C0.dir+C0.mkt,C0.cost)*D.nd/100;
+
+function gauge(c){const s=$('gsvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const narrow=W<520,L=14,R=W-14,lo=1,hi=Math.log10(3000),x=v=>L+(Math.log10(Math.min(Math.max(v,10),3000))-lo)/(hi-lo)*(R-L),ay=62;
+  const t=ratio(c.dir+(S.mkt?c.mkt:0),c.cost)*S.nd/100;let h='';
+  h+=`<rect x="${L}" y="${ay-5}" width="${x(1000)-L}" height="10" rx="2" fill="var(--soft)"/><rect x="${x(1000)}" y="${ay-5}" width="${R-x(1000)}" height="10" rx="2" fill="var(--acc)" opacity=".18"/>`;
+  [10,30,100,300,1000,3000].forEach(v=>{h+=`<line x1="${x(v)}" x2="${x(v)}" y1="${ay+6}" y2="${ay+12}" stroke="var(--mute)"/><text x="${x(v)}" y="${ay+27}" text-anchor="${v===3000?'end':v===10?'start':'middle'}" fill="var(--mute)">${v.toLocaleString('en-US')}</text>`});
+  h+=`<line x1="${x(1000)}" x2="${x(1000)}" y1="${ay-38}" y2="${ay+8}" stroke="var(--ink)" stroke-width="3"/><text x="${x(1000)+6}" y="${ay-26}" text-anchor="start" font-weight="600">${narrow?'Bar':'Bar 1,000'}</text>`;
+  const refs=[[R0d,(narrow?'Borrowers ':'Borrowers only, credited ')+Math.round(R0d)],[GW,(narrow?'GiveWell ':"GiveWell's benchmark ")+GW],[R0t,(narrow?'+Market ':'With market effects, credited ')+Math.round(R0t)]];
+  refs.forEach(([v,l],row)=>{const xx=x(v),y=ay+50+row*19;const w=l.length*6.6;const tx=Math.min(Math.max(xx-w/2,L),R-w);h+=`<line x1="${xx}" x2="${xx}" y1="${ay+5}" y2="${y-12}" stroke="var(--quiet)" stroke-dasharray="2 3"/><circle cx="${xx}" cy="${ay}" r="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><text x="${tx}" y="${y}" fill="var(--mute)">${l}</text>`});
+  if(isFinite(t)){const px=x(t);h+=`<g class="ptr" style="transform:translateX(${px}px)"><path d="M0 ${ay-6} l-9 -16 h18 z" fill="var(--acc)"/><line x1="0" x2="0" y1="${ay-6}" y2="${ay+5}" stroke="var(--acc)" stroke-width="3"/></g>`}
+  s.innerHTML=h;s.setAttribute('aria-label',`Scale of value per dollar, each step about three times the last. Credited value ${isFinite(t)?Math.round(t).toLocaleString('en-US'):'undefined'} $CG per $; bar 1,000; GiveWell's benchmark ${GW}`);}
+
+function trap(){const s=$('tsvg'),W=s.clientWidth,H=s.clientHeight;
+  const p=P(S),cost=i=>TA+geL(i,p.el,p.r),aT=i=>Math.min(.9,Math.max(0,p.a*(MKT-i)/(MKT-.04))),ben=a=>NB*a*(1-p.d)*vpb(S)*p.pv;
+  const ci=p.i,cc=cost(ci),a=S.cp?aT(ci):p.a,b=ben(a);
+  $('tC').textContent=fm(cc);$('tA').textContent=Math.round(a*100)+'%';$('tR').textContent=f0(ratio(b,cc));
+  const nv=b/1000-cc*1e6;$('tN').textContent=(nv<0?'−':'+')+'$'+Math.round(Math.abs(nv)/1000).toLocaleString('en-US')+'k';
+  if(!W)return;
+  const L=46,R=W-16,T0=14,B=H-40,X=i=>L+i/MKT*(R-L),Y=v=>B-(Math.log10(Math.min(Math.max(v,10),100000))-1)/4*(B-T0);
+  let be=null;for(let i=0;i<=MKT;i+=.0005){if(cost(i)<=0.005){be=i;break}}
+  let h='';[10,100,1000,10000,100000].forEach(v=>{h+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--mute)">${v>=1000?(v/1000)+'k':v}</text>`});
+  [0,.02,.04,.06,.08,.10,.12].forEach((i,k)=>{if(W<520&&k%2)return;h+=`<text x="${X(i)}" y="${B+18}" text-anchor="middle" fill="var(--mute)">${Math.round(i*100)}%</text>`});
+  h+=`<text x="${(L+R)/2}" y="${B+35}" text-anchor="middle" fill="var(--mute)">Rate charged to the MFI (market 12%)</text>`;
+  if(be!==null){h+=`<rect x="${X(be)}" y="${T0}" width="${R-X(be)}" height="${B-T0}" fill="var(--soft)"/><line x1="${X(be)}" x2="${X(be)}" y1="${T0}" y2="${B}" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="${X(be)+6}" y="${T0+14}" fill="var(--mute)">Funder's total</text><text x="${X(be)+6}" y="${T0+30}" fill="var(--mute)">cost ≤ 0</text>`}
+  h+=`<line x1="${L}" x2="${R}" y1="${Y(1000)}" y2="${Y(1000)}" stroke="var(--ink)" stroke-width="2"/><text x="${L+6}" y="${Y(1000)-6}" font-weight="600">Bar 1,000</text>`;
+  const line=fa=>{let q=[];for(let i=0;i<=MKT;i+=.001){const co=cost(i);if(co<=0.005)break;q.push(X(i).toFixed(1)+','+Y(ben(fa(i))/(co*1e6)).toFixed(1))}return q.join(' ')};
+  h+=`<polyline points="${line(()=>p.a)}" fill="none" stroke="${S.cp?'var(--quiet)':'var(--acc)'}" stroke-width="${S.cp?2:3}"/>`;
+  if(S.cp)h+=`<polyline points="${line(aT)}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+  if(cc>0.005){const yy=Y(b/(cc*1e6));h+=`<circle cx="${X(ci)}" cy="${yy}" r="6" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>`}
+  else h+=`<line x1="${X(ci)}" x2="${X(ci)}" y1="${T0}" y2="${B}" stroke="var(--acc)" stroke-width="2"/>`;
+  s.innerHTML=h;}
+
+function render(){
+  const c=calc(S),p=P(S),rd=ratio(c.dir,c.cost),rt=ratio(c.dir+c.mkt,c.cost),shown=S.mkt?rt:rd,cr=S.nd/100,rdC=rd*cr,rtC=rt*cr;
+  $('bigV').textContent=f0(shown*cr);$('ndO').textContent=S.nd+'%';
+  $('scDirect').setAttribute('aria-pressed',!S.mkt);$('scMarket').setAttribute('aria-pressed',S.mkt);
+  const inc=incVal(S.inc);$('incO').textContent='$'+inc.toLocaleString('en-US');$('incV').textContent=f0(50000/inc)+' $CG';$('incN').textContent='$'+f0(1000/(50000/inc));
+  const anyway=NB*(1-p.a),addB=NB*p.a,dispB=addB*p.d,net=addB-dispB;
+  const wf=[['Borrowers reached',0,NB,'var(--ink)',NB],['Would have borrowed anyway',addB,NB,'var(--quiet)',-anyway],['Gains taken from neighbours',net,addB,'var(--quiet)',-dispB],['Net additional',0,net,'var(--acc)',net]];
+  $('wf').innerHTML=wf.map(([l,a,b,col,v],k)=>`<div class="row${k===3?' tot':''}"><span>${l}</span><div class="track"><div style="left:${a/NB*100}%;width:${(b-a)/NB*100}%;background:${col}"></div></div><output>${v<0?'−':''}${Math.round(Math.abs(v)).toLocaleString('en-US')}</output></div>`).join('')+`<div class="row"><span>Income claimed</span><div></div><output>$${(NB*S.gain*YRS/1e6).toFixed(1)}M</output></div><div class="row tot"><span>Income caused</span><div></div><output>$${(net*S.gain*YRS/1e6).toFixed(2)}M</output></div>`;
+  $('addlO').textContent=S.addl+'%';$('dispO').textContent=S.disp+'%';
+  const one=calc(Object.assign({},S,{cy:1})),r1=ratio(one.dir,one.cost);
+  $('gainO').textContent='$'+S.gain;$('g2').textContent='$'+S.gain;$('gainP').textContent=(S.gain/HHI*100).toFixed(1).replace(/\.0$/,'')+'%';
+  if(S.gain>0&&isFinite(r1)){const k=Math.log(1+S.gain/HHI)*1000/r1,g=HHI*(Math.exp(k)-1);$('gainN').textContent=g>1e5?'n/a':'$'+Math.round(g).toLocaleString('en-US')}else $('gainN').textContent='n/a';
+  const lo=-200,hi=1000,X=v=>(Math.min(Math.max(v,lo),hi)-lo)/(hi-lo)*100;
+  $('forest').innerHTML=[['Business profit',177,-78,637],['Consumption',88,-164,343]].map(([l,m,a,b])=>`<div class="row"><span>${l}</span><div class="track"><div style="left:${X(a)}%;width:${X(b)-X(a)}%;top:8px;bottom:8px;background:var(--ink);border-radius:0"></div><div style="left:calc(${X(m)}% - 5px);width:10px;top:3px;bottom:3px;background:var(--ink);border-radius:50%"></div><div style="left:${X(0)}%;width:1px;background:var(--mute)"></div><div style="left:calc(${X(S.gain)}% - 1px);width:3px;background:var(--acc)"></div></div><output>$${m}</output></div>`).join('')+`<div class="row"><span></span><div style="position:relative;height:18px;font-size:13px;color:var(--mute)">${[[-200,'−$200'],[0,'$0'],[500,'$500'],[1000,'$1k']].map(([v,l])=>`<span style="position:absolute;left:${X(v)}%;transform:translateX(${v===-200?'0':v===1000?'-100%':'-50%'})">${l}</span>`).join('')}</div><span></span></div>`;
+  $('claimO').textContent='$'+S.claim.toLocaleString('en-US');
+  if(!$('ladder').children.length)$('ladder').innerHTML=LAD.map(([l],k)=>`<button type="button" data-k="${k}">${l}</button>`).join('');[...$('ladder').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===S.lad)));
+  const w=LAD[S.lad][1],gu=Math.round((PRIOR+w*(S.claim-PRIOR))/10)*10;$('ladW').textContent=Math.round(w*100)+'%';$('ladG').textContent='$'+gu;S._gu=gu;
+  $('psO').textContent=S.ps+'%';$('valO2').textContent=(S.val/100).toFixed(2);$('valO').textContent=(S.val/100).toFixed(2);$('combO').textContent=Math.round(p.pv*100)+'%';
+  $('evO').textContent=big(one.dir);$('dirO').textContent=f0(r1);
+  const i=p.i,r=p.r,pvI=A*i*ann(r,T),pvP=A*(1-p.el)/(1+r)**T,g=A-pvI-pvP,tot=Math.max(A,pvI+pvP);
+  $('stack').innerHTML=[[pvI,'var(--quiet)','Interest','var(--ink)'],[pvP,'var(--ink)','Repayment','var(--bg)'],[Math.max(g,0),'var(--acc)','Subsidy','#fff']].map(([v,bg,l,fg])=>`<div style="width:${v/tot*100}%;background:${bg};color:${fg}">${v/tot>.1?l+' $'+v.toFixed(2)+'M':''}</div>`).join('');
+  $('stackNote').textContent=g<0?`At these terms the loan itself carries no subsidy: the repayments are worth $${(-g).toFixed(2)}M more to the funder than the $5M lent. ${TA+g>0.005?'The remaining cost is the $0.3M grant.':'That more than covers the $0.3M grant, so there is no subsidy to divide by.'}`:`Grant equivalent of the loan: $${g.toFixed(2)}M, or ${Math.round(g/A*100)}% of the amount lent.`;
+  const ir=(S.ir/10).toFixed(1)+'%';$('irO').textContent=ir;$('ir2O').textContent=ir;$('elO').textContent=S.el+'%';$('rrO').textContent=(S.rr/10).toFixed(1)+'%';
+  const sr=geL(i,0,MKT);$('fcO').textContent=fm(TA+g);$('srO').textContent=fm(sr);$('geD').textContent=f0(r1);
+  $('ctwP').textContent=g<0?`At these terms the funder gives up nothing on the loan: repayments are worth ${fm(-g)} more to it than the $5M lent. The concession is still worth ${fm(sr)} to the MFI against the 12% market rate, so the loan can be worth making even though its own ratio is undefined; with the grant the ratio is defined but inflated (Fix 3).`:sr>g+0.005?`On the loan alone, the concession is worth ${fm(sr)} to the MFI but the funder gives up only ${fm(g)}: the funder discounts repayments at its own ${(S.rr/10).toFixed(1)}%, the market at 12%. Using the larger figure as the cost would make the loan look worse than it is.`:`At these settings the funder discounts repayments at or above the 12% market rate, so on the loan alone it gives up at least as much as the MFI receives (${fm(g)} against ${fm(sr)}).`;
+  const beOf=x=>{for(let j=0;j<=.2;j+=.0005){if(x+geL(j,p.el,r)<=0)return (j*100).toFixed(1)+'%'}return 'over 20%'};$('beL').textContent=beOf(0);$('beT').textContent=beOf(TA);
+  $('cyO').textContent=S.cy;$('fdO').textContent=S.fd+'%';$('subK').setAttribute('aria-pressed',S.sub==='k');$('subS').setAttribute('aria-pressed',S.sub==='s');
+  let cg=0,ca=0;const rows=c.cs.map(q=>{cg+=q.ge;ca+=q.add;return {k:q.k,one:TA*1e6/ca,rec:Math.max(cg,0)*1e6/ca}});const mx=Math.max(...rows.map(q=>q.one+q.rec));
+  $('cyRows').innerHTML=rows.map(q=>`<div class="row"><span>After ${q.k} cycle${q.k>1?'s':''}</span><div class="track"><div style="left:0;width:${q.one/mx*100}%;background:var(--pale)"></div><div style="left:${q.one/mx*100}%;width:${q.rec/mx*100}%;background:var(--acc)"></div></div><output>$${Math.round(q.one+q.rec)}</output></div>`).join('');
+  $('cpOn').setAttribute('aria-pressed',S.cp);$('cpOff').setAttribute('aria-pressed',!S.cp);
+  $('p0O').textContent=S.p0+'%';$('p1O').textContent=S.p1+'%';$('dPO').textContent=S.p1>S.p0?`The loan is credited with the difference: ${S.p1-S.p0} percentage points.`:'With no difference, the loan gets no credit for this channel.';$('cyrO').textContent=S.cyr;$('ciO').textContent=S.ci+'%';$('caO').textContent=S.ca+'%';{const w=$('mWarn'),on=S.sub==='k'&&S.cy>1;w.hidden=!on;if(on)w.textContent=`Fix 2 is set to a concession every cycle for ${S.cy} cycles (${S.cy*3} years). Needing the subsidy that long suggests the product is not viable without it, so consider lowering the chance with this loan.`}$('pdpO').textContent='+'+S.pdp+' pts';
+  const yrs=[];c.cs.forEach(q=>{for(let y=0;y<3;y++)yrs.push([q.add/3*S.ps/100,0,0])});
+  for(let y=0;y<S.cyr;y++)yrs.push([0,dPf(S)/100*CB*S.ca/100,S.pdp/100*NPEER*PEER*S.ca/100]);
+  const ymx=Math.max(...yrs.map(q=>q[0]+q[1]+q[2]),1);
+  $('mchart').innerHTML=yrs.map(q=>`<div><i style="height:${q[0]/ymx*100}%;background:var(--acc)"></i><i style="height:${q[1]/ymx*100}%;background:var(--pale)"></i><i style="height:${q[2]/ymx*100}%;background:var(--quiet)"></i></div>`).join('');
+  $('mEnd').textContent='Year '+yrs.length;
+  $('mD').textContent=f0(rd);$('mM').textContent=f0(ratio(c.mkt,c.cost));$('mT').textContent=f0(rt);
+  const perPt=CB*c.unit/100,need=cr>0?(1000/cr*c.cost*1e6-c.dir-c.peer)/perPt:Infinity;
+  $('mNeed').textContent=c.cost<=0.005?'The funder makes money at these terms, so the ratio is undefined.':cr===0?'With no chance that the deal needed the funder, nothing is credited to it (Fix 5).':(need<=0||rtC>=1000)?'At these settings the loan clears the bar, after the credit step in Fix 5.':need>100-S.p0?`Even if the loan raised the chance to 100%, the funder's credit would be only ${f0(ratio(c.dir+c.peer+(100-S.p0)*perPt,c.cost)*cr)} $CG per $ after Fix 5; reaching 1,000 would need a larger, longer or more additional commercial stream.`:`To reach 1,000 after the credit step in Fix 5, the chance with the loan would need to be about ${Math.ceil(need)} percentage points above the chance without it.`;
+  $('crRows').innerHTML=c.cost>0.005?[['Programme value per $ of subsidy',f0(shown),''],['× chance the deal needed the funding',S.nd+'%',''],['= Credited to the catalytic funder',f0(shown*cr),' tot'],['Share: catalytic funder (loan and grant)','100%',''],['Share: commercial lenders','0%','']].map(([n,v,k])=>`<div class="row${k}" style="grid-template-columns:minmax(0,1fr) auto"><span>${n}</span><output>${v}</output></div>`).join(''):'<p class="note">At these terms the funder makes money on the loan and the grant, so there is no subsidy to credit (Fix 3).</p>';
+  const ab=v=>v>=100?(Math.round(v/10)*10).toLocaleString('en-US'):Math.round(v).toLocaleString('en-US');
+    if(isFinite(rt)&&isFinite(rd)){const nn=cr>0?1000/cr:Infinity,pc=100000/rt;$('r1D').textContent=f0(rd);$('r1M').textContent=f0(rt-rd);$('r1P').textContent=f0(rt);$('r1N').textContent=S.nd+'%';$('r1C').textContent=f0(rtC);$('resTxt').innerHTML=`<b>${rtC>=1000?(rtC<1150?'At these settings the loan just clears the bar.':'At these settings the loan clears the bar.'):'At these settings the loan falls short of the bar.'}</b> `+`Borrowers the loan reaches are worth about ${ab(rd)} $CG per dollar of subsidy and market effects add about ${ab(rt-rd)}, so the programme is worth about ${ab(rt)}; ${(rt>0?Math.round(rd/rt*100):0)}% of that rests on the trial evidence and targeting claim, the rest on market assumptions. With a ${S.nd}% chance the product needed the funder (Fix 5), the funder is credited with about ${ab(rtC)} $CG per $${S.mkt?' including market effects':''}: ${rtC>=1000?(rtC<1150?'just over':'over'):'below'} the bar of 1,000${rtC>=GW?', and '+(rtC/GW).toFixed(1)+'× GiveWell\'s benchmark (its bar is 6×)':''}.${rtC<1000&&isFinite(nn)?` Clearing the bar would need a programme worth about ${ab(nn)}${pc>100?', and even a 100% chance that the product needed the funder would not be enough':`, or a ${Math.ceil(pc)}% chance that the product needed the funder`}.`:''}${S.mkt?'':` Borrowers only, it is credited with about ${ab(rdC)}.`} ${(g<=0.05||c.cost<0.25)?'At these terms the funder gives up little on the loan, so the ratio overstates it: read net value instead (Fix 3).':''}`}
+  else {['r1D','r1M','r1P','r1C'].forEach(k=>$(k).textContent='–');$('r1N').textContent=S.nd+'%';$('resTxt').textContent="At these terms the funder's cost is zero or negative, so value per dollar is undefined. Use net value instead (Fix 3)."}
+  gauge(c);trap();
+}
+const bindR=(id,key,mirror)=>$(id).addEventListener('input',e=>{S[key]=+e.target.value;if(mirror)$(mirror).value=e.target.value;render()});
+[['gain','gain'],['claim','claim'],['inc','inc'],['addl','addl'],['disp','disp'],['ps','ps'],['val','val'],['el','el'],['rr','rr'],['cy','cy'],['fd','fd'],['p0','p0'],['p1','p1'],['cyr','cyr'],['ci','ci'],['ca','ca'],['pdp','pdp'],['nd','nd']].forEach(([a,b])=>bindR(a,b));
+bindR('ir','ir','ir2');bindR('ir2','ir','ir');
+$('ladder').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.lad=+b.dataset.k;render()}});
+$('ladUse').onclick=()=>{S.gain=Math.max(0,Math.min(1000,S._gu));$('gain').value=S.gain;render()};
+$('scDirect').onclick=()=>{S.mkt=false;render()};$('scMarket').onclick=()=>{S.mkt=true;render()};
+$('subK').onclick=()=>{S.sub='k';render()};$('subS').onclick=()=>{S.sub='s';render()};
+$('cpOn').onclick=()=>{S.cp=true;render()};$('cpOff').onclick=()=>{S.cp=false;render()};
+$('reset').onclick=()=>{S=Object.assign({},D);for(const k of ['gain','claim','inc','addl','disp','ps','val','el','rr','cy','fd','p0','p1','cyr','ci','ca','pdp','nd'])$(k).value=D[k];$('ir').value=D.ir;$('ir2').value=D.ir;render()};
+const ro=new ResizeObserver(()=>{gauge(calc(S));trap()});['gsvg','tsvg'].forEach(id=>ro.observe($(id)));
+const links=[...document.querySelectorAll('#nav a')];
+const GRP={counterfactual:'principles',evidence:'principles',probability:'principles',cost:'challenges',recycling:'challenges',trap:'challenges',market:'challenges',credit:'challenges'};
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id='#'+(GRP[e.target.id]||e.target.id);links.forEach(a=>{const on=a.getAttribute('href')===id;a.classList.toggle('on',on);if(on&&a.scrollIntoView&&$('nav').scrollWidth>$('nav').clientWidth)a.scrollIntoView({inline:'nearest',block:'nearest'})})}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section[id],footer[id]').forEach(s=>io.observe(s));
+render();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const V=2.165e6,COST=14.73e6,DIR=406e6,TICK=3e5,WAIT=.5,ADDL=.5,TK=5,BF=.9,BAR=1000;
+const parts=(m,y,p)=>{const F=m*1e9/TICK;return {d:DIR/COST,a:y*F*WAIT*ADDL*V/COST,t:p/100*F*TK*ADDL*V/COST}};
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const yNeed=(m,p,goal)=>{const q=parts(m,1,p);return Math.max(0,(goal-q.d-q.t)/q.a)};
+function cgRender(){
+  const m=+$('cgM').value,y=+$('cgY').value,p=+$('cgP').value,q=parts(m,y,p),tot=q.d+q.a+q.t;
+  $('cgMO').textContent='$'+m+'bn';$('cgYO').textContent=y+(y===1?' year':' years');$('cgPO').textContent='+'+p+' pts';
+  $('cgD').textContent=f0(q.d);$('cgA').textContent=f0(q.a);$('cgT').textContent=f0(q.t);$('cgS').textContent=f0(tot);
+  $('cgC').textContent=f0(tot*BF);const max=Math.max(1500,tot*BF*1.05),pc=v=>(v/max*100).toFixed(2)+'%';
+  let h='',x=0;
+  [[q.d*BF,'var(--ink)'],[q.a*BF,'var(--acc)'],[q.t*BF,'var(--pale)']].forEach(([v,c])=>{h+=`<div class="sg" style="left:${pc(x)};width:${pc(v)};background:${c}"></div>`;x+=v});
+  h+=`<div class="bl" style="left:${pc(BAR)}"></div><div class="bt" style="left:${pc(BAR)}">Bar 1,000</div>`;
+  $('cgBar').innerHTML=h;
+  const n=yNeed(m,p,BAR/BF),fv=tot*BF;
+  $('cgNeed').textContent=fv>=BAR?`Clears the bar once credited to the catalytic layers (Step 5). At $${m}bn a year and +${p} points, ${n<0.05?'the higher chance alone is enough for 1,000, without the market arriving early':`arriving about ${n.toFixed(1)} years early is enough for 1,000`}.`:`Below the bar once credited to the catalytic layers (Step 5). At $${m}bn a year and +${p} points, the market would need to arrive about ${n.toFixed(1)} years early to reach 1,000${n>8?', more than the slider allows':''}.`;
+  $('cgF').textContent=f0(fv);
+  $('cgFN').textContent=fv>=BAR?(fv<1150?'That is just over the bar.':'That clears the bar.'):`That falls short of 1,000: the market would need to arrive about ${n.toFixed(1)} years early${n>8?', more than the slider allows':''}.`;
+  document.querySelectorAll('#cgPre button').forEach(b=>{const [bm,by,bp]=b.dataset.p.split(',').map(Number);b.setAttribute('aria-pressed',String(bm===m&&by===y&&bp===p))});
+}
+['cgM','cgY','cgP'].forEach(id=>$(id).addEventListener('input',cgRender));
+$('cgPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [m,y,p]=b.dataset.p.split(',');$('cgM').value=m;$('cgY').value=y;$('cgP').value=p;cgRender()});
+cgRender();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const sync=()=>{$('ctwF').textContent=$('fcO').textContent};
+const o=new MutationObserver(sync);['fcO','srO','rrO'].forEach(id=>o.observe($(id),{childList:true,characterData:true,subtree:true}));
+sync();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SEC={L:100.0534,E:50.5292,H:220.59};
+const DISC=Math.pow(1.06,8),INV=.8,BAR=1000,GW=222,LATER=.7,COUNT=.25,CAP=1/3,FOLLOW=.5;
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const fm=v=>(v<0?'−':'')+'$'+(Math.abs(v)>=1e6?(Math.abs(v)/1e6).toFixed(2)+'M':Math.round(Math.abs(v)/1e3)+'k');
+const ids=['seL','seE','seH','seS','seX','seCo','seC','sePi','seP','seF','seFh','seM','seN'];
+function seRender(){
+  const v=Object.fromEntries(ids.map(i=>[i,+$(i).value]));
+  const w={L:v.seL,E:v.seE,H:v.seH},ws=w.L+w.E+w.H||1;
+  ['L','E','H'].forEach(k=>$('se'+k+'O').textContent=Math.round(w[k]/ws*100)+'%');
+  const pc=x=>x+'%';
+  $('seSO').textContent=pc(v.seS);$('seXO').textContent=v.seX+(v.seX===1?' year':' years');$('seCoO').textContent='$'+v.seCo.toFixed(1);$('seCO').textContent=pc(v.seC);
+  $('sePiO').textContent=pc(v.sePi);$('sePO').textContent=pc(v.seP);$('seFO').textContent='$'+v.seF;$('seFhO').textContent='$'+v.seFh;$('seMO').textContent=v.seM.toFixed(2)+'×';$('seNO').textContent=pc(v.seN);
+  const edge=1+v.seS/100,post=1+v.seX*.5/5,g=1-v.seM/DISC;
+  const mk=(pi,f)=>pi/100*v.seP/100*f*LATER*COUNT;
+  const credit=(1+v.seCo)*v.seC/100*INV*v.seN/100;           // per $ committed, before dividing by cost
+  const dir=s=>s*edge*post*credit, mkt=(s,pi,f)=>s*edge*mk(pi,f)*credit, FS={L:v.seF,E:v.seF,H:v.seFh};
+  const sec=(k,pi)=>dir(SEC[k])+mkt(SEC[k],pi,FS[k]);
+  // deal-flow cap: each sector supplies typical deals and pioneers for at most a third of the fund; the rest are followers at half value with no market effect
+  const good=k=>Math.min(w[k]/ws,CAP+1e-9),xs=k=>w[k]/ws-good(k);
+  const D=['L','E','H'].reduce((a,k)=>a+(good(k)+xs(k)*FOLLOW)*dir(SEC[k]),0),M=['L','E','H'].reduce((a,k)=>a+good(k)*mkt(SEC[k],v.sePi,FS[k]),0),B=D+M;
+  const per=x=>g>0.02&&B>0?f0(x/g):'–';
+  const eff=k=>good(k)+xs(k)*FOLLOW,avg=['L','E','H'].reduce((a,k)=>a+eff(k)*SEC[k],0),cr=(1+v.seCo)*v.seC/100*INV*v.seN/100;
+  $('seW0').textContent=f0(avg);$('seW1').textContent=f0(avg*edge*post);$('seW2').textContent=(avg*edge*post*cr).toFixed(0);$('seGp').textContent='$'+g.toFixed(2);
+  $('seD').textContent=per(D);$('seMk').textContent=per(M);$('seV').textContent=per(B);
+  
+  
+  $('seG').textContent=fm(g*1e7);
+  if(B<=0){$('seRes').textContent='With no deals in any sector, the fund has no impact to value.';return}
+  if(g<=0.02){$('seRes').textContent=`At a ${v.seM.toFixed(2)}× expected multiple the investors earn ${g<0?'more than':'about'} the funder's own 6% a year, so the funder's cost is ${g<0?'negative: it makes money':'close to zero'} and value per dollar of subsidy is undefined. Use the net value approach in Fix 3 instead, and ask whether the companies needed this money at all: the closer the fund's returns come to the 15–20% commercial funds earn, the lower the chance the rounds needed it.`;return}
+  const val=B/g,moved=(1+v.seCo)*INV/g,need=moved*BAR/val;
+  const g1=1-1/DISC,v1=B/g1,conc=val/(1+.25*v.seCo);
+  let txt=`It is worth about ${f0(val)} $CG per dollar of subsidy, ${Math.round(M/B*100)}% of it from market building: ${val>=BAR?'over':'below'} the bar of 1,000${val>=GW?', and '+(val/GW).toFixed(1)+'× GiveWell\'s benchmark (its bar is 6×)':''}. Each $1 of subsidy puts about $${moved.toFixed(2)} into companies; ${val>=BAR?'that is enough to clear the bar':'clearing the bar by raising leverage alone would need about $'+need.toFixed(0)}.`;
+  if(g<0.10)txt+=` At this multiple the funder's cost is small, so the ratio overstates the fund: read net value instead (Fix 3).`;
+  txt+=` Two tests: if investors only got their money back (1.0×), the fund would be worth about ${f0(v1)}${v.seCo>0?`; if a quarter of the co-investment were concessional, those investors would share the credit (Fix 5) and the fund would be worth about ${f0(conc)}`:''}.`;
+  $('seRes').innerHTML='<b>'+(val>=BAR?(val<1150?'At these settings the fund just clears the bar.':'At these settings the fund clears the bar.'):'At these settings the fund falls short of the bar.')+'</b> '+txt;
+}
+ids.forEach(id=>$(id).addEventListener('input',seRender));
+const SED=Object.fromEntries(ids.map(i=>[i,$(i).defaultValue]));
+$('seReset').onclick=()=>{ids.forEach(i=>$(i).value=SED[i]);seRender()};
+seRender();
+}
+</script>
+<script>
+{
+const vt=()=>document.querySelectorAll('input[type=range]').forEach(r=>{const o=r.parentElement.querySelector('output');if(o&&o.textContent)r.setAttribute('aria-valuetext',o.textContent)});
+document.addEventListener('input',vt);document.addEventListener('click',()=>setTimeout(vt,0));vt();
+}
+</script>
+</body>
+</html>
